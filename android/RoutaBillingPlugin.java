@@ -51,8 +51,8 @@ public class RoutaBillingPlugin extends Plugin implements PurchasesUpdatedListen
             List<QueryProductDetailsParams.Product> l = new ArrayList<>();
             l.add(QueryProductDetailsParams.Product.newBuilder().setProductId("pro").setProductType(BillingClient.ProductType.SUBS).build());
             bc.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(l).build(), (r, res) -> {
-                if (r.getResponseCode() != BillingClient.BillingResponseCode.OK || res.getProductDetailsList().isEmpty()) { call.reject("no product"); return; }
-                details = res.getProductDetailsList().get(0);
+                if (r.getResponseCode() != BillingClient.BillingResponseCode.OK || res.isEmpty()) { call.reject("no product"); return; }
+                details = res.get(0);
                 JSArray offers = new JSArray();
                 for (ProductDetails.SubscriptionOfferDetails o : details.getSubscriptionOfferDetails()) offers.put(offerJson(o));
                 JSObject o = new JSObject(); o.put("offers", offers); call.resolve(o);
