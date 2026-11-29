@@ -85,12 +85,38 @@ function setL(l) { var q = document.getElementById('lsel'); if (q) q.value = l; 
       var show = function (m) { document.querySelectorAll('.msg').forEach(function (x) { x.textContent = m; }); };
       if (!ON[p] || !window.supabase) { show(MSG[document.documentElement.getAttribute('data-l')] || MSG.fr); return; }
       try {
-        var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, detectSessionInUrl: true } });
+        var C = window.Capacitor, A = C && C.Plugins && C.Plugins.RoutaAuth;
+        var native = !!(C && C.isNativePlatform && C.isNativePlatform() && A);
+        var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, detectSessionInUrl: !native, storageKey: 'routa.auth' } });
+        if (native) {
+          // Google refuse la connexion dans l'app : on ouvre le navigateur du téléphone, puis on revient par un lien
+          var r2 = await sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: 'com.ackfix.routa://auth', skipBrowserRedirect: true } });
+          if (r2.error || !r2.data || !r2.data.url) { show((r2.error && r2.error.message) || MSG.fr); return; }
+          await A.open({ url: r2.data.url });
+          return;
+        }
         var r = await sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: location.origin + '/' } });
         if (r.error) show(r.error.message);
       } catch (e) { show(MSG[document.documentElement.getAttribute('data-l')] || MSG.fr); }
     };
   });
+})();
+</script>
+<script>
+(function () {
+  var C = window.Capacitor, A = C && C.Plugins && C.Plugins.RoutaAuth, CFG = window.ROUTA_CONFIG || {};
+  if (!A || !window.supabase || !(C.isNativePlatform && C.isNativePlatform())) return;
+  var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, detectSessionInUrl: false, storageKey: 'routa.auth' } });
+  async function back(url) {
+    if (!url) return;
+    var h = url.split('#')[1] || url.split('?')[1] || '', q = new URLSearchParams(h);
+    var at = q.get('access_token'), rt = q.get('refresh_token');
+    if (!at || !rt) { document.querySelectorAll('.msg').forEach(function (x) { x.textContent = q.get('error_description') || ''; }); return; }
+    var r = await sb.auth.setSession({ access_token: at, refresh_token: rt });
+    if (!r.error) location.replace('index.html');
+  }
+  A.addListener('auth', function (e) { back(e && e.url); });
+  A.pending().then(function (r) { back(r && r.url); }).catch(function () {});
 })();
 </script>
 <script>var q = document.getElementById('lsel'); if (q) q.value = document.documentElement.getAttribute('data-l');</script>

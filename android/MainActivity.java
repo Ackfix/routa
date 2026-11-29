@@ -8,6 +8,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(RoutaMapPlugin.class);
         registerPlugin(RoutaUpdatePlugin.class);
+        registerPlugin(RoutaAuthPlugin.class);
+        registerPlugin(RoutaBillingPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

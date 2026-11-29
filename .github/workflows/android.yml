@@ -54,11 +54,13 @@ jobs:
           cp $GITHUB_WORKSPACE/android/RoutaMapPlugin.java $D/RoutaMapPlugin.java
           cp $GITHUB_WORKSPACE/android/MainActivity.java $D/MainActivity.java
           cp $GITHUB_WORKSPACE/android/RoutaUpdatePlugin.java $D/RoutaUpdatePlugin.java
+          cp $GITHUB_WORKSPACE/android/RoutaAuthPlugin.java $D/RoutaAuthPlugin.java
+          cp $GITHUB_WORKSPACE/android/RoutaBillingPlugin.java $D/RoutaBillingPlugin.java
           python3 - <<'PY'
           p='app/build.gradle'
           s=open(p).read()
           i=s.index('dependencies {')+len('dependencies {')
-          s=s[:i]+"\n    implementation 'org.maplibre.gl:android-sdk:11.8.0'\n    implementation 'com.squareup.okhttp3:okhttp:4.12.0'"+s[i:]
+          s=s[:i]+"\n    implementation 'org.maplibre.gl:android-sdk:11.8.0'\n    implementation 'com.squareup.okhttp3:okhttp:4.12.0'\n    implementation 'com.android.billingclient:billing:7.1.1'"+s[i:]
           open(p,'w').write(s)
           PY
           grep -n "maplibre" app/build.gradle
@@ -68,8 +70,10 @@ jobs:
           set -e
           cd /tmp/app/android
           M=app/src/main/AndroidManifest.xml
-          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-feature android:name="android.hardware.location.gps" android:required="false" />#' $M
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="com.android.vending.BILLING" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-feature android:name="android.hardware.location.gps" android:required="false" />#' $M
           grep -q ACCESS_FINE_LOCATION $M
+          sed -i 's#<action android:name="android.intent.action.MAIN" />#<action android:name="android.intent.action.MAIN" />#; 0,/<\/intent-filter>/s#</intent-filter>#</intent-filter>\n            <intent-filter>\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="com.ackfix.routa" android:host="auth" />\n            </intent-filter>#' $M
+          grep -q 'com.ackfix.routa" android:host' $M
           VC=$((100 + GITHUB_RUN_NUMBER))
           sed -i "s/versionCode 1$/versionCode $VC/; s/versionName \"1.0\"/versionName \"0.9.$GITHUB_RUN_NUMBER\"/" app/build.gradle
           grep -E "versionCode|versionName" app/build.gradle

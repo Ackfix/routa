@@ -21,6 +21,12 @@ window.ROUTA_CONFIG = {
   overpassUrl: "https://overpass-api.de/api/interpreter",
   tomtomKey: "6GKzIRads0cuwM23GPjbELnp7WTnb2Ra",   // clé TomTom (gratuite) pour le trafic en direct
 
+  // Connexion Google (Apple viendra plus tard) ; obligatoire dans l'app Android seulement
+  loginProviders: { google: true },
+  loginRequired: true,
+  // Abonnement PRO (Google Play Billing) : essai 7 jours
+  proPay: true,
+
   // Nombre de testeurs visé avant l'ouverture au public (affiché dans « Mon avis »)
   testerGoal: 100,
 

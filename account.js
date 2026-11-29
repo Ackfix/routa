@@ -50,7 +50,13 @@
     }
   }
 
-  sync().catch(() => { /* hors ligne : on réessaiera au prochain lancement */ });
+  sync().catch(() => { /* hors ligne : on réessaiera au prochain lancement */ }).then(() => {
+    // Application Android : connexion Google obligatoire, mais seulement si Google est bien réglé côté serveur (sinon l'app resterait bloquée)
+    const C = window.Capacitor;
+    if (!(C && C.isNativePlatform && C.isNativePlatform()) || !CFG.loginRequired || session || /connexion\.html/.test(location.pathname)) return;
+    fetch(CFG.supabaseUrl + '/auth/v1/settings', { headers: { apikey: CFG.supabaseKey } }).then((r) => r.json())
+      .then((x) => { if (x && x.external && x.external.google) location.replace('connexion.html'); }).catch(() => { /* hors ligne : pas de blocage */ });
+  });
   const sheet = document.getElementById('sheetBody');
   if (sheet) new MutationObserver(fillProfile).observe(sheet, { childList: true });
 })();
