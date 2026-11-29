@@ -1,6 +1,6 @@
 {
-  "name": "ROUTA",
-  "short_name": "ROUTA",
+  "name": "ROUTACK",
+  "short_name": "ROUTACK",
   "description": "Navigation, alertes, conducteurs en direct et spots pour automobilistes.",
   "lang": "fr",
   "start_url": "./",

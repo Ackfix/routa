@@ -1,4 +1,4 @@
-/* ROUTA – prototype (navigation, alertes, conducteurs en direct, spots, essence/recharge/parking) */
+/* ROUTACK – prototype (navigation, alertes, conducteurs en direct, spots, essence/recharge/parking) */
 (function () {
 'use strict';
 
@@ -1149,20 +1149,20 @@ function setGeoState(st) {
   S.geoState = st;
   let c = $('geoChip');
   if (!c) { c = el('<button id="geoChip" class="geochip" hidden></button>'); c.onclick = openGeoHelp; document.body.appendChild(c); }
-  const T = { denied: ['Position désactivée pour ROUTA', 'Touche ici pour l\'activer'], off: ['Position du téléphone coupée', 'Touche ici pour l\'activer'], weak: ['Signal GPS faible', 'Recherche de ta position…'], approx: ['Position approximative', 'Active la position exacte'] }[st];
+  const T = { denied: ['Position désactivée pour ROUTACK', 'Touche ici pour l\'activer'], off: ['Position du téléphone coupée', 'Touche ici pour l\'activer'], weak: ['Signal GPS faible', 'Recherche de ta position…'], approx: ['Position approximative', 'Active la position exacte'] }[st];
   if (!T) { c.hidden = true; return; }
   c.innerHTML = ic('info') + '<span><b>' + esc(I18N.t(T[0])) + '</b><small><br>' + esc(I18N.t(T[1])) + '</small></span>';
   c.hidden = false;
 }
 function openGeoHelp() {
   const pf = platform(), st = S.geoState;
-  const steps = pf === 'ios' ? ['Ouvre Réglages sur l\'iPhone', 'Touche ROUTA, puis Position', 'Choisis « Lorsque l\'app est active » et active « Position exacte »']
-    : pf === 'android' ? ['Ouvre les Paramètres du téléphone', 'Applications › ROUTA › Autorisations › Position', 'Choisis « Autoriser seulement si l\'appli est en cours d\'utilisation » et active « Utiliser la position exacte »']
+  const steps = pf === 'ios' ? ['Ouvre Réglages sur l\'iPhone', 'Touche ROUTACK, puis Position', 'Choisis « Lorsque l\'app est active » et active « Position exacte »']
+    : pf === 'android' ? ['Ouvre les Paramètres du téléphone', 'Applications › ROUTACK › Autorisations › Position', 'Choisis « Autoriser seulement si l\'appli est en cours d\'utilisation » et active « Utiliser la position exacte »']
     : pf === 'ios-web' ? ['Ouvre Réglages sur l\'iPhone', 'Confidentialité et sécurité › Service de localisation › Safari', 'Choisis « Lorsque l\'app est active », puis recharge la page']
     : ['Touche le cadenas à côté de l\'adresse du site', 'Autorise « Position »', 'Recharge la page'];
   const offTxt = st === 'off' ? '<p>' + esc(I18N.t('La localisation du téléphone est coupée. Active-la dans le centre de contrôle ou les réglages rapides.')) + '</p>' : '';
   const body = openSheet(I18N.t('Activer la position'),
-    '<p>' + esc(I18N.t('ROUTA a besoin de ta position pour te guider et afficher ta vitesse. Tu choisis dans ton profil qui peut la voir.')) + '</p>' + offTxt +
+    '<p>' + esc(I18N.t('ROUTACK a besoin de ta position pour te guider et afficher ta vitesse. Tu choisis dans ton profil qui peut la voir.')) + '</p>' + offTxt +
     steps.map((x, i) => '<div class="card"><div class="ico" style="background:var(--info);border-radius:22px;color:#0E1116;font-weight:800">' + (i + 1) + '</div><div class="grow">' + esc(I18N.t(x)) + '</div></div>').join('') +
     '<button class="btn block" id="geoRetry">' + esc(I18N.t('Réessayer')) + '</button>', 'geohelp');
   body.querySelector('#geoRetry').onclick = () => { closeSheet(); startGps(true); };
@@ -1580,11 +1580,11 @@ $('alertNo').onclick = () => { $('alertNear').hidden = true; if (S.alertNearId) 
 
 /* ======================= Feuille du bas ======================= */
 const DISCLAIM = 'Tout est indicatif (lieux, limitations, vignettes, météo, pannes, conseils…). Fie-toi toujours à la réalité sur place : panneaux, loi, police, avis. ACKFIX décline toute responsabilité : tu restes seul responsable de tes choix.';
-/* Avertissement unique au premier lancement : ROUTA informe, chacun décide */
+/* Avertissement unique au premier lancement : ROUTACK informe, chacun décide */
 function openNotice(force) {
   if (!force && store.get('routa.notice1', false)) return;
   const b = openSheet(I18N.t('À savoir avant de rouler'),
-    '<p>' + esc(I18N.t('ROUTA donne des informations indicatives (distances, lieux, garages, parkings, aires, météo, limitations, suggestions). Elles viennent de sources publiques et peuvent être fausses ou dépassées.')) + '</p>' +
+    '<p>' + esc(I18N.t('ROUTACK donne des informations indicatives (distances, lieux, garages, parkings, aires, météo, limitations, suggestions). Elles viennent de sources publiques et peuvent être fausses ou dépassées.')) + '</p>' +
     '<p>' + esc(I18N.t('Ce ne sont pas des recommandations : vérifie les avis, la loi et les panneaux sur place (feu, accès, stationnement…). La signalisation et la police font toujours foi.')) + '</p>' +
     '<p><b>' + esc(I18N.t('Tu restes seul responsable de tes choix et de ta conduite.')) + '</b></p>' +
     '<p>' + esc(I18N.t('ACKFIX décline toute responsabilité dans les limites permises par la loi.')) + '</p>' +
@@ -1745,7 +1745,7 @@ function showResults(items, msg) {
 function openAckfix() {
   openSheet('ACKFIX', '<div class="banner"><span class="ackico">A</span><span><b>Informatique, simplement.</b><br>Dépannage, réparation et maintenance PC et Mac, PC sur mesure. On récupère ton ordinateur et on te le ramène, partout dans le Canton de Vaud.</span></div>' +
     '<a class="btn block" href="https://ackfix.com" target="_blank" rel="noopener">' + ic('web') + 'Voir ackfix.com</a>' +
-    '<p class="muted small">ROUTA est développé par ACKFIX.</p>', 'ackfix');
+    '<p class="muted small">ROUTACK est développé par ACKFIX.</p>', 'ackfix');
 }
 function hideResults() { $('results').hidden = true; }
 function showRecents() {
@@ -2314,7 +2314,7 @@ function arrive() {
 }
 
 /* Écran allumé pendant la navigation */
-/* Écran allumé uniquement quand ROUTA est au premier plan avec une navigation en cours (le système le relâche en arrière-plan) */
+/* Écran allumé uniquement quand ROUTACK est au premier plan avec une navigation en cours (le système le relâche en arrière-plan) */
 const KA = () => { const C = window.Capacitor; return C && C.Plugins && C.Plugins.KeepAwake; };
 async function requestWake() {
   try { if (S.nav && KA()) await KA().keepAwake(); } catch (e) { /* */ }
@@ -2577,7 +2577,7 @@ function renderPoiList(kind, list, c) {
     if (kind === 'fuel') val = '<div class="val">' + (p.mainPrice != null ? p.mainPrice.toFixed(2) + '<small>' + esc(p.mainFuel) + ' · ' + ago(p.priceAt) + '</small>' : '<small>prix ?</small>') + '<small>' + fmtDist(p.dist) + '</small></div>';
     return '<button class="card tap" data-i="' + i + '"><div class="ico" style="background:' + KIND_COLOR[kind] + '">' + ic(kind) + '</div><div class="grow"><b>' + esc(p.name) + '</b><div class="sub">' + esc(p.details || (p.hours ? 'Horaires : ' + p.hours : '')) + '</div></div>' + val + '</button>';
   }).join('');
-  html += '<p class="muted small">Lieux : OpenStreetMap. Notes et avis : laissés par les testeurs de ROUTA.' + (kind === 'charge' ? ' Disponibilité en direct : menu › Bornes libres.' : '') + '</p>';
+  html += '<p class="muted small">Lieux : OpenStreetMap. Notes et avis : laissés par les testeurs de ROUTACK.' + (kind === 'charge' ? ' Disponibilité en direct : menu › Bornes libres.' : '') + '</p>';
   body.innerHTML = html;
   body.querySelectorAll('.card').forEach((b) => { b.onclick = () => openPoi(sorted[+b.dataset.i], kind); });
   body.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => { poiSort = b.dataset.s; renderPoiList(kind, list, c); }; });
@@ -2703,7 +2703,7 @@ function closedBlock(body, p) {
   if (p.osmClosed) box.appendChild(el('<div class="banner warnb">' + ic('info') + '<span><b>' + esc(I18N.t('Indiqué fermé')) + '</b> · ' + esc(I18N.t('source : OpenStreetMap, peut ne pas être à jour.')) + '</span></div>'));
   if (c) {
     const n = c.confirms || 1;
-    box.appendChild(el('<div class="banner warnb">' + ic('info') + '<span><b>' + esc(I18N.t('Signalé fermé temporairement')) + '</b> · ' + esc(I18N.t('par {n} conducteur(s), {t}. Non vérifié par ROUTA.').replace('{n}', n).replace('{t}', I18N.t(ago(c.created_at)))) + '</span></div>'));
+    box.appendChild(el('<div class="banner warnb">' + ic('info') + '<span><b>' + esc(I18N.t('Signalé fermé temporairement')) + '</b> · ' + esc(I18N.t('par {n} conducteur(s), {t}. Non vérifié par ROUTACK.').replace('{n}', n).replace('{t}', I18N.t(ago(c.created_at)))) + '</span></div>'));
     if (c.created_by !== S.me.id && !votedAlerts.has(c.id)) {
       const row = el('<div class="row"><button class="btn soft grow" data-v="1">' + esc(I18N.t('Toujours fermé')) + '</button><button class="btn soft grow" data-v="0">' + esc(I18N.t('C\'est rouvert')) + '</button></div>');
       row.querySelectorAll('button').forEach((b) => { b.onclick = () => {
@@ -3569,22 +3569,22 @@ function deviceInfo() {
   return os + ' · ' + browser + ' · ' + installed + ' · ' + window.innerWidth + '×' + window.innerHeight;
 }
 function protoBanner() {
-  return '<div class="banner proto">' + ic('info') + '<span><b>ROUTA est un prototype en test.</b> Des choses peuvent mal marcher : c\'est normal, et c\'est pour ça qu\'on a besoin de toi. Signale chaque bug, chaque truc pas clair et chaque idée avec le bouton « Mon avis ». L\'app est en plein développement et s\'améliore avec vos retours.</span></div>';
+  return '<div class="banner proto">' + ic('info') + '<span><b>ROUTACK est un prototype en test.</b> Des choses peuvent mal marcher : c\'est normal, et c\'est pour ça qu\'on a besoin de toi. Signale chaque bug, chaque truc pas clair et chaque idée avec le bouton « Mon avis ». L\'app est en plein développement et s\'améliore avec vos retours.</span></div>';
 }
 function shareCard() {
-  return '<div class="card"><div class="grow"><b>Partage ROUTA avec tes potes</b><div class="sub">Plus on est nombreux sur la carte, plus les alertes et les spots sont utiles.</div></div><button class="btn small" id="shareApp">Partager</button></div>';
+  return '<div class="card"><div class="grow"><b>Partage ROUTACK avec tes potes</b><div class="sub">Plus on est nombreux sur la carte, plus les alertes et les spots sont utiles.</div></div><button class="btn small" id="shareApp">Partager</button></div>';
 }
 async function shareApp() {
   const url = 'https://routa.ackfix.com';
-  const text = 'ROUTA, la nouvelle app GPS pour les automobilistes (en développement). Teste-la :';
+  const text = 'ROUTACK, la nouvelle app GPS pour les automobilistes (en développement). Teste-la :';
   try {
-    if (navigator.share) { await navigator.share({ title: 'ROUTA', text, url }); return; }
+    if (navigator.share) { await navigator.share({ title: 'ROUTACK', text, url }); return; }
     await navigator.clipboard.writeText(text + ' ' + url); toast('Lien copié, colle-le à tes potes !');
   } catch (e) { if (e && e.name !== 'AbortError') toast('Lien : ' + url); }
 }
 async function openFeedback(preset) {
   let kind = (preset && preset.kind) || 'bug';
-  const body = openSheet('Mon avis sur ROUTA',
+  const body = openSheet('Mon avis sur ROUTACK',
     protoBanner() +
     shareCard() +
     '<div class="seg" id="fbKind">' + FB_KINDS.map(([k, v]) => '<button data-k="' + k + '" class="' + (k === kind ? 'on' : '') + '">' + v + '</button>').join('') + '</div>' +
@@ -3593,7 +3593,7 @@ async function openFeedback(preset) {
     (TRACE.a.length > 20 ? '<label class="switch" for="fbTrace"><span>' + esc(I18N.t('Joindre mon trajet des 20 dernières minutes (pour corriger le placement sur la carte).')) + '</span><input id="fbTrace" type="checkbox"></label>' : '') +
     '<button class="btn block" id="fbSend">Envoyer mon retour</button>' +
     '<p class="muted small">Chaque retour est lu. Merci de prendre le temps, ça aide vraiment à construire l\'app.</p>', 'feedback');
-  const labels = { bug: ['Qu\'est-ce qui ne marche pas ?', 'Ex. : la voix ne parle pas après le rond-point, la carte reste grise sur mon iPhone…'], idee: ['Ton idée ou amélioration', 'Ex. : pouvoir enregistrer mes trajets favoris, voir la météo sur la route…'], autre: ['Ton message', 'Tout ce que tu veux nous dire sur ROUTA'] };
+  const labels = { bug: ['Qu\'est-ce qui ne marche pas ?', 'Ex. : la voix ne parle pas après le rond-point, la carte reste grise sur mon iPhone…'], idee: ['Ton idée ou amélioration', 'Ex. : pouvoir enregistrer mes trajets favoris, voir la météo sur la route…'], autre: ['Ton message', 'Tout ce que tu veux nous dire sur ROUTACK'] };
   const setKind = (k) => { kind = k; $('fbLabel').textContent = labels[k][0]; $('fbMsg').placeholder = labels[k][1]; body.querySelectorAll('#fbKind button').forEach((x) => x.classList.toggle('on', x.dataset.k === k)); };
   setKind(kind);
   $('shareApp').onclick = shareApp;
@@ -3743,7 +3743,7 @@ async function wipeMyData() {
 function onboarding() {
   S.me = { id: uuid(), code: makeCode(), pseudo: '', car: '', color: COLORS[Math.floor(Math.random() * COLORS.length)], vis: 'tous', friends: [] };
   const f = profileForm(true);
-  const body = openSheet('Bienvenue sur ROUTA', langSeg() +
+  const body = openSheet('Bienvenue sur ROUTACK', langSeg() +
     '<p>La carte des automobilistes : GPS, alertes sur la route, conducteurs autour de toi, spots, essence, recharge et parkings.</p>' + protoBanner() + f.html +
     '<button class="btn block" id="obGo">C\'est parti</button>' +
     '<p class="muted small">Ensuite, ton téléphone te demandera l\'accès à ta position : accepte pour la navigation. <a href="aide.html" style="color:var(--info)">Guide d\'installation</a></p>', 'onboarding');
@@ -3869,9 +3869,9 @@ function openMenu() {
     '<button class="card tap menusos" data-k="country"><span class="sosdot big">SOS</span><span class="grow"><b>Urgences et infos pays</b><span class="sub">' + ($('ctryLabel').textContent === 'Infos pays' ? 'Numéros d\'urgence, règles, vignettes' : esc($('ctryLabel').textContent)) + '</span></span></button>' +
     groups.map(([g, ts]) => { const list = ts.filter(Boolean); if (!list.length) return ''; return '<h3 class="menuh' + (g === 'Pro' ? ' menupro' : '') + '">' + (g === 'Pro' ? esc(I18N.t('Outils pour les professionnels de la route')) : g) + '</h3><div class="tiles' + (list.length % 3 === 1 ? ' two' : '') + '">' + list.map(tile).join('') + '</div>'; }).join('') +
     '<button class="card tap menufb" data-k="feedback"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="grow"><b>Donner mon avis</b><span class="sub">Un bug, un truc pas clair, une idée : dis-le-nous</span></span></button>' +
-    '<div class="menulinks">' + (X.canInstall && X.canInstall() ? '<button data-k="install">Installer l\'app</button>' : '') + '<button data-k="share">Partager ROUTA</button><button data-k="help">Aide</button><button data-k="privacy">Confidentialité</button><button data-k="credits">' + esc(I18N.t('Crédits de la carte')) + '</button></div>' +
+    '<div class="menulinks">' + (X.canInstall && X.canInstall() ? '<button data-k="install">Installer l\'app</button>' : '') + '<button data-k="share">Partager ROUTACK</button><button data-k="help">Aide</button><button data-k="privacy">Confidentialité</button><button data-k="credits">' + esc(I18N.t('Crédits de la carte')) + '</button></div>' +
     langSeg() +
-    '<p class="menusig">ROUTA par <b>ACKFIX</b></p>', 'menu');
+    '<p class="menusig">ROUTACK par <b>ACKFIX</b></p>', 'menu');
   body.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => openK(b.dataset.k); });
   bindLangSeg(body);
 }
@@ -3924,7 +3924,7 @@ async function boot() {
   setTimeout(offerResume, 4000);
   if (!store.get('routa.protoSeen', false)) {
     store.set('routa.protoSeen', true);
-    setTimeout(() => toast('ROUTA est un prototype : ton avis compte !', { action: 'Mon avis', onAction: () => openFeedback(), ms: 9000 }), 2500);
+    setTimeout(() => toast('ROUTACK est un prototype : ton avis compte !', { action: 'Mon avis', onAction: () => openFeedback(), ms: 9000 }), 2500);
   }
   if (!S.online) toast('Mode solo actif. Le guide explique comment passer en ligne pour partager avec tes potes.', { ms: 6000 });
 }

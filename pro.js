@@ -1,4 +1,4 @@
-/* ROUTA – suivi de conduite (score, story), tournée de livraisons et interdictions de circuler.
+/* ROUTACK – suivi de conduite (score, story), tournée de livraisons et interdictions de circuler.
    Le suivi reste uniquement sur ce téléphone. */
 (function () {
   'use strict';
@@ -50,7 +50,7 @@
   setInterval(() => {
     const now = Date.now();
     const v = S.speed;
-    // à vélo ou à pied (navigation ROUTA dans ce mode), ce n'est pas un trajet en voiture : on ne l'enregistre pas
+    // à vélo ou à pied (navigation ROUTACK dans ce mode), ce n'est pas un trajet en voiture : on ne l'enregistre pas
     if (S.nav && S.nav.mode && S.nav.mode !== 'car') { lastT = 0; return; }
     if (document.hidden || v == null || !S.pos) { if (cur && now - (cur.le || now) > 15 * 60000) finish(); lastT = 0; return; }
     const dt = lastT ? (now - lastT) / 1000 : 0; lastT = now;
@@ -185,7 +185,7 @@
     if (per === 'trips') {
       const list = all.slice().reverse().slice(0, 60);
       html += list.length ? list.map((d, i) => '<button class="card tap" data-t="' + (all.length - 1 - i) + '"><div class="grow"><b>' + esc(d.nm || T('Trajet')) + '</b><div class="sub">' + esc(new Date(d.s).toLocaleDateString(LANG(), { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + esc(new Date(d.s).toLocaleTimeString(LANG(), { hour: '2-digit', minute: '2-digit' })) + ' · ' + nf(d.km, 1) + ' km · ' + esc(fmtDur(d.mv)) + '</div></div><span class="pill">' + d.score + '</span></button>').join('')
-        : '<div class="empty">' + esc(T('Tes trajets s\'enregistrent ici tout seuls quand tu roules avec ROUTA ouvert.')) + '</div>';
+        : '<div class="empty">' + esc(T('Tes trajets s\'enregistrent ici tout seuls quand tu roules avec ROUTACK ouvert.')) + '</div>';
     } else {
       const p = PER.find((x) => x[0] === per);
       agg = aggregate(all.filter((d) => d.s > Date.now() - p[2]));
@@ -196,7 +196,7 @@
     if (recOff != null) html += '<button class="btn soft block" id="drRecap">' + esc(T('Récap · {m}', { m: monthName(recOff) })) + '</button>';
     if (all.length) html += '<button class="btn soft block" id="drAna">' + esc(T('Analyses détaillées')) + ' <span class="prem">PRO</span></button>';
     html +=
-      '<p class="muted small">' + esc(T('Le suivi fonctionne quand ROUTA est ouvert pendant que tu roules. Tout reste sur ce téléphone.')) + '</p>';
+      '<p class="muted small">' + esc(T('Le suivi fonctionne quand ROUTACK est ouvert pendant que tu roules. Tout reste sur ce téléphone.')) + '</p>';
     const body = openSheet(T('Suivi de conduite'), html, 'drive');
     body.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => openDrive(b.dataset.p); });
     body.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => openTrip(+b.dataset.t); });
@@ -224,7 +224,7 @@
     body.querySelector('#trDel').onclick = (e) => { if (Date.now() - arm > 4000) { arm = Date.now(); e.target.textContent = T('Touche encore pour supprimer'); return; } all.splice(i, 1); saveDrives(all); openDrive('trips'); };
   }
 
-  /* ---------- story 1080 × 1920 aux couleurs de ROUTA (contenu au choix) ---------- */
+  /* ---------- story 1080 × 1920 aux couleurs de ROUTACK (contenu au choix) ---------- */
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function fit(c, txt, maxW, size, weight) { let s = size; do { c.font = weight + ' ' + s + 'px Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; s -= 2; } while (c.measureText(txt).width > maxW && s > 18); }
   function loadImg(src) { return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
@@ -397,7 +397,7 @@
     body.querySelector('#stBack').onclick = () => (ctx.trip && ctx.idx != null ? openTrip(ctx.idx) : openDrive());
     body.querySelector('#stShare').onclick = async () => {
       const file = blob && new File([blob], 'routa-story.png', { type: 'image/png' });
-      try { if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'ROUTA' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'ROUTACK' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
       toast(T('Appuie longuement sur l\'image pour l\'enregistrer, puis ajoute-la à ta story Instagram.'));
     };
     /* Télécharger : fichier sur ordinateur et navigateur ; dans l'app, feuille de partage (« Enregistrer l'image ») */
@@ -412,7 +412,7 @@
         const file = new File([b], name, { type: 'image/png' });
         try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
         const P = C.Plugins || {};
-        if (P.Filesystem && P.Share) { try { const w = await P.Filesystem.writeFile({ path: name, data: url.split(',')[1], directory: 'CACHE' }); await P.Share.share({ title: 'ROUTA', files: [w.uri] }); return; } catch (e) { if (e && /cancel/i.test(e.message || '')) return; } }
+        if (P.Filesystem && P.Share) { try { const w = await P.Filesystem.writeFile({ path: name, data: url.split(',')[1], directory: 'CACHE' }); await P.Share.share({ title: 'ROUTACK', files: [w.uri] }); return; } catch (e) { if (e && /cancel/i.test(e.message || '')) return; } }
         toast(T('Appuie longuement sur l\'image pour l\'enregistrer, puis ajoute-la à ta story Instagram.'));
         return;
       }
@@ -489,7 +489,7 @@
     const list = orderedStops();
     const next = list.find((x) => !x.s.done);
     const body = openSheet(T('Tournée de livraisons'),
-      '<p class="muted small" style="margin-top:0">' + esc(T('Ajoute tes adresses, ROUTA calcule l\'ordre le plus rapide avec le trafic.')) + '</p>' +
+      '<p class="muted small" style="margin-top:0">' + esc(T('Ajoute tes adresses, ROUTACK calcule l\'ordre le plus rapide avec le trafic.')) + '</p>' +
       '<label class="field" for="tourQ">' + esc(T('Ajouter une adresse')) + '<input id="tourQ" type="search" autocomplete="off" placeholder="' + esc(T('Rue, numéro, ville')) + '"></label>' +
       '<div id="tourRes"></div>' +
       (list.length ? list.map((x, i) => '<div class="card"><span class="pill" style="min-width:30px;text-align:center">' + (x.s.done ? '✓' : (i + 1)) + '</span><div class="grow"' + (x.s.done ? ' style="opacity:.5"' : '') + '><b>' + esc(x.s.name) + '</b><div class="sub">' + esc(x.s.sub || '') + (x.eta ? ' · ' + esc(T('vers {t}', { t: new Date((TOUR.sum ? TOUR.sum.at : Date.now()) + x.eta * 1000).toLocaleTimeString(LANG(), { hour: '2-digit', minute: '2-digit' }) })) : '') + '</div></div>' +

@@ -1,6 +1,6 @@
 package com.ackfix.routa;
 
-// ROUTA – carte native Android (MapLibre) sous l'interface web.
+// ROUTACK – carte native Android (MapLibre) sous l'interface web.
 // La page web garde toute la logique et l'interface ; Android dessine la carte.
 
 import android.annotation.SuppressLint;
@@ -181,7 +181,7 @@ public class RoutaMapPlugin extends Plugin {
         });
     }
 
-    // ---------- Écran allumé pendant la navigation (Android le relâche quand ROUTA passe en arrière-plan) ----------
+    // ---------- Écran allumé pendant la navigation (Android le relâche quand ROUTACK passe en arrière-plan) ----------
 
     @PluginMethod
     public void keepAwake(final PluginCall call) {
@@ -217,7 +217,7 @@ public class RoutaMapPlugin extends Plugin {
         } catch (Throwable e) { call.reject("audio"); }
     }
 
-    // ---------- Enregistrer l'image de la story dans la galerie (Images/ROUTA) ----------
+    // ---------- Enregistrer l'image de la story dans la galerie (Images/ROUTACK) ----------
 
     @PluginMethod
     public void saveImage(final PluginCall call) {
@@ -229,7 +229,7 @@ public class RoutaMapPlugin extends Plugin {
             ContentValues v = new ContentValues();
             v.put(MediaStore.Images.Media.DISPLAY_NAME, name);
             v.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
-            if (Build.VERSION.SDK_INT >= 29) v.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/ROUTA");
+            if (Build.VERSION.SDK_INT >= 29) v.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/ROUTACK");
             Uri uri = getContext().getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
             if (uri == null) { call.reject("galerie"); return; }
             try (OutputStream os = getContext().getContentResolver().openOutputStream(uri)) { os.write(bytes); }

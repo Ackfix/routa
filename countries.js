@@ -1,4 +1,4 @@
-/* ROUTA – infos pays (urgences, règles, vignettes et péages). Vérifié en novembre 2026.
+/* ROUTACK – infos pays (urgences, règles, vignettes et péages). Vérifié en novembre 2026.
    Les prix et conditions changent souvent : l'app renvoie toujours vers le site officiel. */
 window.ROUTA_COUNTRIES = {
   CH: { name: 'Suisse', in: 'en Suisse', main: '112', sos: [['Police', '117'], ['Ambulance', '144'], ['Pompiers', '118'], ['Sauvetage aérien Rega', '1414'], ['Dépannage TCS', '140']],

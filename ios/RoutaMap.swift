@@ -1,4 +1,4 @@
-// ROUTA – carte native (MapLibre) sous l'interface web.
+// ROUTACK – carte native (MapLibre) sous l'interface web.
 // La page web garde toute la logique et l'interface ; l'iPhone dessine la carte.
 import UIKit
 import WebKit
@@ -48,7 +48,7 @@ open class RoutaBridgeViewController: CAPBridgeViewController {
     open override func capacitorDidLoad() {
         super.capacitorDidLoad()
         bridge?.registerPluginInstance(mapPlugin)
-        // ROUTA ne coupe jamais la musique : session audio « ambiante » qui se mélange aux autres apps
+        // ROUTACK ne coupe jamais la musique : session audio « ambiante » qui se mélange aux autres apps
         try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
         bridge?.registerPluginInstance(carPlugin)
         bridge?.registerPluginInstance(geoPlugin)
@@ -318,7 +318,7 @@ public class RoutaMapPlugin: CAPPlugin, CAPBridgedPlugin, MLNMapViewDelegate, UI
         }
     }
 
-    // MARK: Écran allumé pendant la navigation (seulement quand ROUTA est à l'écran : iOS le gère)
+    // MARK: Écran allumé pendant la navigation (seulement quand ROUTACK est à l'écran : iOS le gère)
 
     @objc func keepAwake(_ call: CAPPluginCall) {
         DispatchQueue.main.async { UIApplication.shared.isIdleTimerDisabled = true; call.resolve() }

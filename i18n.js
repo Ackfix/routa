@@ -1,4 +1,4 @@
-/* ROUTA – traductions (2/2) et moteur de langue */
+/* ROUTACK – traductions (2/2) et moteur de langue */
 window.ROUTA_I18N_ROWS = (window.ROUTA_I18N_ROWS || []).concat([
 ["Poids lourds : livraison / riverains", "Heavy vehicles: delivery / residents only", "Ağır vasıtalar: teslimat / sakinler"],
 ["Recherche des limites de hauteur, poids et accès…", "Looking for height, weight and access limits…", "Yükseklik, ağırlık ve giriş sınırları aranıyor…"],
@@ -48,9 +48,9 @@ window.ROUTA_I18N_ROWS = (window.ROUTA_I18N_ROWS || []).concat([
 ["Message non envoyé. Vérifie ta connexion.", "Message not sent. Check your connection.", "Mesaj gönderilmedi. Bağlantını kontrol et."],
 ["Les messages demandent le mode en ligne.", "Messages need online mode.", "Mesajlar çevrimiçi mod gerektirir."],
 ["Voiture inconnue", "Unknown car", "Bilinmeyen araba"],
-["Bienvenue sur ROUTA", "Welcome to ROUTA", "ROUTA'ya hoş geldin"],
+["Bienvenue sur ROUTACK", "Welcome to ROUTACK", "ROUTACK'ya hoş geldin"],
 ["La carte des automobilistes : GPS, alertes sur la route, conducteurs autour de toi, spots, essence, recharge et parkings.", "The drivers' map: GPS, road alerts, drivers around you, spots, fuel, charging and parking.", "Sürücülerin haritası: GPS, yol uyarıları, çevrendeki sürücüler, spotlar, akaryakıt, şarj ve otoparklar."],
-["ROUTA est un prototype en test.", "ROUTA is a prototype being tested.", "ROUTA test aşamasında bir prototiptir."],
+["ROUTACK est un prototype en test.", "ROUTACK is a prototype being tested.", "ROUTACK test aşamasında bir prototiptir."],
 ["Des choses peuvent mal marcher : c'est normal, et c'est pour ça qu'on a besoin de toi. Signale chaque bug, chaque truc pas clair et chaque idée avec le bouton « Mon avis ». L'app est en plein développement et s'améliore avec vos retours.", "Things may not work properly: that's normal, and that's why we need you. Report every bug, anything unclear and every idea with the « Feedback » button. The app is under active development and improves with your feedback.", "Bazı şeyler düzgün çalışmayabilir: bu normal ve bu yüzden sana ihtiyacımız var. Her hatayı, anlaşılmayan her şeyi ve her fikri « Görüşüm » düğmesiyle bildir. Uygulama aktif olarak geliştiriliyor ve geri bildirimlerinle gelişiyor."],
 ["Ex. : Pilote_GT", "E.g. Pilot_GT", "Örn.: Pilot_GT"],
 ["Ex. : Golf 8 GTI", "E.g. Golf 8 GTI", "Örn.: Golf 8 GTI"],
@@ -62,15 +62,15 @@ window.ROUTA_I18N_ROWS = (window.ROUTA_I18N_ROWS || []).concat([
 ["Aide et installation (iPhone, Android)", "Help and installation (iPhone, Android)", "Yardım ve kurulum (iPhone, Android)"],
 ["Pseudo, voiture, visibilité, réglages", "Nickname, car, visibility, settings", "Takma ad, araba, görünürlük, ayarlar"],
 ["Menu et profil", "Menu and profile", "Menü ve profil"],
-["Partager ROUTA", "Share ROUTA", "ROUTA'yı paylaş"],
-["Partage ROUTA avec tes potes", "Share ROUTA with your friends", "ROUTA'yı arkadaşlarınla paylaş"],
+["Partager ROUTACK", "Share ROUTACK", "ROUTACK'yı paylaş"],
+["Partage ROUTACK avec tes potes", "Share ROUTACK with your friends", "ROUTACK'yı arkadaşlarınla paylaş"],
 ["Plus on est nombreux sur la carte, plus les alertes et les spots sont utiles.", "The more of us on the map, the more useful alerts and spots become.", "Haritada ne kadar çok olursak, uyarılar ve spotlar o kadar faydalı olur."],
 ["Lien copié, colle-le à tes potes !", "Link copied, paste it to your friends!", "Bağlantı kopyalandı, arkadaşlarına yapıştır!"],
 ["Lien :", "Link:", "Bağlantı:"],
-["Mon avis sur ROUTA", "My feedback on ROUTA", "ROUTA hakkında görüşüm"],
+["Mon avis sur ROUTACK", "My feedback on ROUTACK", "ROUTACK hakkında görüşüm"],
 ["Qu'est-ce qui ne marche pas ?", "What isn't working?", "Ne çalışmıyor?"],
 ["Ton idée ou amélioration", "Your idea or improvement", "Fikrin veya önerin"],
-["Tout ce que tu veux nous dire sur ROUTA", "Anything you want to tell us about ROUTA", "ROUTA hakkında bize söylemek istediğin her şey"],
+["Tout ce que tu veux nous dire sur ROUTACK", "Anything you want to tell us about ROUTACK", "ROUTACK hakkında bize söylemek istediğin her şey"],
 ["Ex. : la voix ne parle pas après le rond-point, la carte reste grise sur mon iPhone…", "E.g. the voice doesn't speak after the roundabout, the map stays grey on my iPhone…", "Örn.: dönelden sonra ses konuşmuyor, iPhone'umda harita gri kalıyor…"],
 ["Ex. : pouvoir enregistrer mes trajets favoris, voir la météo sur la route…", "E.g. save my favourite routes, see the weather on the road…", "Örn.: favori rotalarımı kaydetmek, yolda hava durumunu görmek…"],
 ["Joindre les infos techniques (modèle de téléphone, navigateur, version). Jamais ta position.", "Attach technical info (phone model, browser, version). Never your location.", "Teknik bilgileri ekle (telefon modeli, tarayıcı, sürüm). Konumun asla eklenmez."],
@@ -80,7 +80,7 @@ window.ROUTA_I18N_ROWS = (window.ROUTA_I18N_ROWS || []).concat([
 ["Merci ! Ton retour est bien arrivé.", "Thanks! Your feedback was received.", "Teşekkürler! Geri bildirimin ulaştı."],
 ["Ton retour n'est pas parti. Vérifie ta connexion et réessaie.", "Your feedback wasn't sent. Check your connection and try again.", "Geri bildirimin gönderilmedi. Bağlantını kontrol edip tekrar dene."],
 ["L'app est en plein développement et s'améliore avec vos retours.", "The app is under active development and improves with your feedback.", "Uygulama aktif olarak geliştiriliyor ve geri bildirimlerinle gelişiyor."],
-["ROUTA est un prototype : ton avis compte !", "ROUTA is a prototype: your opinion counts!", "ROUTA bir prototip: görüşün önemli!"],
+["ROUTACK est un prototype : ton avis compte !", "ROUTACK is a prototype: your opinion counts!", "ROUTACK bir prototip: görüşün önemli!"],
 ["Signaler un problème ou une idée", "Report a problem or an idea", "Bir sorun veya fikir bildir"],
 ["Un souci pendant ce trajet ? Dis-le-nous", "A problem on this trip? Tell us", "Bu yolculukta bir sorun mu var? Bize söyle"],
 ["Mode solo : tes alertes et spots restent sur ce téléphone.", "Solo mode: your alerts and spots stay on this phone.", "Tek kişilik mod: uyarıların ve spotların bu telefonda kalır."],
@@ -338,7 +338,7 @@ window.ROUTA_I18N_ROWS = (window.ROUTA_I18N_ROWS || []).concat([
 ["Royaume-Uni", "United Kingdom", "Birleşik Krallık"]
 ]);
 window.ROUTA_I18N_SUB = ["Suisse", "France", "Italie", "Allemagne", "Autriche", "Liechtenstein", "Slovénie", "Croatie", "Hongrie", "Tchéquie", "Slovaquie", "Pologne", "Serbie", "Bosnie-Herzégovine", "Monténégro", "Macédoine du Nord", "Albanie", "Kosovo", "Bulgarie", "Roumanie", "Grèce", "Turquie", "Espagne", "Portugal", "Belgique", "Pays-Bas", "Luxembourg", "Royaume-Uni", "(changer)", "Voiture", "Électrique", "Camping-car", "Minibus", "Car / bus", "Poids lourd"];
-/* ROUTA – langues (français, anglais, turc). Le français est la langue d'origine :
+/* ROUTACK – langues (français, anglais, turc). Le français est la langue d'origine :
    en anglais ou en turc, les textes affichés et la voix sont traduits à la volée. */
 (function () {
   const DATA = { en: {}, tr: {}, sub: (window.ROUTA_I18N_SUB || []).concat(window.ROUTA_I18N_SUB_EXTRA || []) };

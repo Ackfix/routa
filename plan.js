@@ -1,4 +1,4 @@
-/* ROUTA – #026 Planification des voyages (Premium, étiquette seulement pendant les tests).
+/* ROUTACK – #026 Planification des voyages (Premium, étiquette seulement pendant les tests).
    Voyages futurs enregistrés sur ce téléphone : destination, étapes, date, et story 9:16 à partager.
    La navigation ordinaire et les étapes restent gratuites. */
 (function () {
@@ -89,7 +89,7 @@
     const yb = H - 400;
     const box = (x, label, val) => { c.fillStyle = '#171B22'; c.beginPath(); c.roundRect ? c.roundRect(x, yb, 420, 190, 36) : c.rect(x, yb, 420, 190); c.fill(); c.fillStyle = '#9AA3AF'; fit(c, label, 360, 34, '600'); c.fillText(label, x + 36, yb + 64); c.fillStyle = '#F4F6FA'; fit(c, val, 360, 64, '800'); c.fillText(val, x + 36, yb + 148); };
     box(90, T('Distance'), fmtDist(p.km)); box(570, T('Durée estimée'), fmtDur(p.dur));
-    c.fillStyle = '#9AA3AF'; c.font = '600 34px Inter, system-ui, sans-serif'; c.fillText('ROUTA', 90, H - 110);
+    c.fillStyle = '#9AA3AF'; c.font = '600 34px Inter, system-ui, sans-serif'; c.fillText('ROUTACK', 90, H - 110);
     c.fillStyle = '#5B6472'; c.font = '500 28px Inter, system-ui, sans-serif'; c.fillText(T('par') + ' ACKFIX', 220, H - 110);
     return cv;
   }
@@ -105,7 +105,7 @@
     body.querySelector('#psBack').onclick = () => openPlan(p.id);
     body.querySelector('#psShare').onclick = async () => {
       const b = await blob(); const file = b && new File([b], name, { type: 'image/png' });
-      try { if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'ROUTA' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'ROUTACK' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
       toast(esc(T('Appuie longuement sur l\'image pour l\'enregistrer, puis ajoute-la à ta story Instagram.')));
     };
     body.querySelector('#psDl').onclick = async () => {

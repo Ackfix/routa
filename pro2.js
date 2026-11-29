@@ -1,4 +1,4 @@
-/* ROUTA – Mes échéances (chauffeurs professionnels) : permis, carte conducteur, OACP / code 95, contrôle médical, ADR.
+/* ROUTACK – Mes échéances (chauffeurs professionnels) : permis, carte conducteur, OACP / code 95, contrôle médical, ADR.
    Le chauffeur entre lui-même ses dates (aucun calcul légal automatique). Rappels dans l'app à 90, 60 et 30 jours.
    Tout reste sur ce téléphone. */
 (function () {
@@ -36,7 +36,7 @@
     const counts = { ok: 0, soon: 0, late: 0 };
     ITEMS.forEach(([k]) => { const l = level(D.dates[k]); if (counts[l] != null) counts[l]++; });
     const body = openSheet(T('Mes échéances'),
-      '<p class="muted small" style="margin:0">' + esc(T('Entre tes dates d\'expiration : ROUTA te prévient 90, 60 et 30 jours avant.')) + '</p>' +
+      '<p class="muted small" style="margin:0">' + esc(T('Entre tes dates d\'expiration : ROUTACK te prévient 90, 60 et 30 jours avant.')) + '</p>' +
       '<div class="dlsum"><span class="dlpill dl-ok">' + esc(T('{n} à jour', { n: counts.ok })) + '</span><span class="dlpill dl-soon">' + esc(T('{n} bientôt', { n: counts.soon })) + '</span><span class="dlpill dl-late">' + esc(T('{n} expirée(s)', { n: counts.late })) + '</span></div>' +
       ITEMS.map(([k, l]) => '<div class="card remrow dlrow dl-b-' + level(D.dates[k]) + '"><div class="grow"><b>' + esc(T(l)) + '</b><div class="sub" id="dls_' + k + '">' + pill(D.dates[k] || '') + '</div></div>' +
         '<input class="remdate" id="dld_' + k + '" type="date" value="' + esc(D.dates[k] || '') + '" aria-label="' + esc(T(l)) + '"></div>').join('') +

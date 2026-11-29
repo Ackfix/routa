@@ -1,4 +1,4 @@
-/* ROUTA – traductions (1/2) */
+/* ROUTACK – traductions (1/2) */
 window.ROUTA_I18N_ROWS = [
 ["Aide", "Help", "Yardım"],
 ["Auto", "Auto", "Otomatik"],
@@ -328,7 +328,7 @@ window.ROUTA_I18N_ROWS = [
 ["Ex. : bien situé, personnel sympa", "E.g. good location, friendly staff", "Örn.: iyi konum, güler yüzlü personel"],
 ["Ex. : bon kebab, service rapide, parking facile", "E.g. good kebab, fast service, easy parking", "Örn.: güzel kebap, hızlı servis, kolay park"],
 ["Ex. : place pour 20 camions, douches propres, calme la nuit", "E.g. room for 20 trucks, clean showers, quiet at night", "Örn.: 20 tır için yer, temiz duşlar, gece sessiz"],
-["Lieux : OpenStreetMap. Notes et avis : laissés par les testeurs de ROUTA.", "Places: OpenStreetMap. Ratings and reviews: left by ROUTA testers.", "Yerler: OpenStreetMap. Puanlar ve yorumlar: ROUTA testçileri tarafından."],
+["Lieux : OpenStreetMap. Notes et avis : laissés par les testeurs de ROUTACK.", "Places: OpenStreetMap. Ratings and reviews: left by ROUTACK testers.", "Yerler: OpenStreetMap. Puanlar ve yorumlar: ROUTACK testçileri tarafından."],
 ["Disponibilité des bornes en direct : pas encore dans ce prototype.", "Live charger availability: not yet in this prototype.", "Canlı şarj istasyonu durumu: bu prototipte henüz yok."],
 ["Infos OpenStreetMap, parfois pas à jour.", "OpenStreetMap info, sometimes out of date.", "OpenStreetMap bilgisi, bazen güncel değil."],
 ["Parkings autour", "Parking nearby", "Yakındaki otoparklar"],

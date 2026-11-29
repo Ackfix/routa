@@ -1,4 +1,4 @@
-/* ROUTA – compte Google / Apple (BASE, PAS ENCORE ACTIVÉE).
+/* ROUTACK – compte Google / Apple (BASE, PAS ENCORE ACTIVÉE).
    Ne fait rien tant que config.js n'a pas loginProviders: { google: true, apple: true }.
    Une fois activé :
    - après la connexion (page connexion.html), la fiche de ce téléphone est rattachée au compte (RPC routa_link, preuve = secret de l'appareil) ;

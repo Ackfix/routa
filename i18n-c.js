@@ -1,4 +1,4 @@
-/* ROUTA – traductions des infos pays (vignettes, péages, règles) */
+/* ROUTACK – traductions des infos pays (vignettes, péages, règles) */
 window.ROUTA_I18N_ROWS = (window.ROUTA_I18N_ROWS || []).concat([
 ["E-vignette officielle", "Official e-vignette", "Resmi e-vinyet"],
 ["E-vignette officielle DARS", "Official DARS e-vignette", "Resmi DARS e-vinyet"],

@@ -1,4 +1,4 @@
-/* ROUTA – textes ajoutés après les langues (toutes les langues, indexés par le texte français) */
+/* ROUTACK – textes ajoutés après les langues (toutes les langues, indexés par le texte français) */
 window.ROUTA_I18N_X2 = (function () {
   const F = [
     "Au volant, ne touche pas ton téléphone : demande à un passager, utilise le micro ou arrête-toi.",

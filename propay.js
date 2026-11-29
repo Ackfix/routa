@@ -1,6 +1,6 @@
-/* ROUTA – abonnement PRO : BASE, RIEN N'EST PAYANT NI ACTIVÉ.
+/* ROUTACK – abonnement PRO : BASE, RIEN N'EST PAYANT NI ACTIVÉ.
    - ROUTA_PRO.active() dit si les fonctions PRO sont ouvertes. Tant que config.js n'a pas proPay: true, TOUT reste ouvert (tests).
-   - Écran « ROUTA PRO » (prix validés le 17/11, essai 7 jours, mensuel / annuel -20 %), visible seulement en aperçu :
+   - Écran « ROUTACK PRO » (prix validés le 17/11, essai 7 jours, mensuel / annuel -20 %), visible seulement en aperçu :
      ajouter ?pro=1 à l'adresse de l'app, ou proPreview: true dans config.js. Les boutons d'achat restent « Bientôt disponible ».
    - À l'activation : brancher Google Play Billing / Apple In-App Purchase (extension native, nouvelle version des apps),
      les prix affichés viendront alors des stores (dans la monnaie du téléphone). */
@@ -34,8 +34,8 @@
   function openPay() {
     const pr = priceFor(A.S.country || 'CH');
     let plan = 'y';
-    const body = openSheet('ROUTA PRO',
-      '<p class="muted" style="margin:0">' + esc(T('Toutes les fonctions avancées de ROUTA, pour la route et pour les pros.')) + '</p>' +
+    const body = openSheet('ROUTACK PRO',
+      '<p class="muted" style="margin:0">' + esc(T('Toutes les fonctions avancées de ROUTACK, pour la route et pour les pros.')) + '</p>' +
       '<div class="ppfeat">' + FEATS.map((f) => '<span>✓ ' + esc(T(f)) + '</span>').join('') + '</div>' +
       '<div class="ppplans">' +
         '<button class="ppplan" data-p="y"><b>' + esc(T('Annuel')) + '</b><span class="pprice">' + esc(pr.y) + '</span><span class="sub">' + esc(T('par an')) + '</span><i class="ppbadge">-20 %</i></button>' +

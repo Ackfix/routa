@@ -1,5 +1,5 @@
 /*
-  ROUTA – configuration
+  ROUTACK – configuration
   ---------------------
   Pour activer le mode en ligne (voir les autres conducteurs, alertes partagées,
   messages, spots et prix partagés), colle ici l'adresse et la clé publique

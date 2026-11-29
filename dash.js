@@ -1,4 +1,4 @@
-/* ROUTA – Cadran de conduite personnalisable (étiquette PRO seulement pendant les tests).
+/* ROUTACK – Cadran de conduite personnalisable (étiquette PRO seulement pendant les tests).
    Plein écran à la place de la carte, ou devant la carte au centre. Styles, couleurs, échelle et infos au choix.
    Vitesse GPS et forces G du téléphone : valeurs indicatives, jamais homologuées. */
 (function () {
@@ -247,7 +247,7 @@
     body.querySelector('#dsBack').onclick = closeSheet;
     body.querySelector('#dsShare').onclick = async () => {
       const file = blob && new File([blob], 'routa-story.png', { type: 'image/png' });
-      try { if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'ROUTA' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'ROUTACK' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
       toast(esc(T('Appuie longuement sur l\'image pour l\'enregistrer, puis ajoute-la à ta story Instagram.')));
     };
     body.querySelector('#dsSave').onclick = async () => {
@@ -260,7 +260,7 @@
         const file = new File([b], name, { type: 'image/png' });
         try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
         const P = C.Plugins || {};
-        if (P.Filesystem && P.Share) { try { const w = await P.Filesystem.writeFile({ path: name, data: url.split(',')[1], directory: 'CACHE' }); await P.Share.share({ title: 'ROUTA', files: [w.uri] }); return; } catch (e) { if (e && /cancel/i.test(e.message || '')) return; } }
+        if (P.Filesystem && P.Share) { try { const w = await P.Filesystem.writeFile({ path: name, data: url.split(',')[1], directory: 'CACHE' }); await P.Share.share({ title: 'ROUTACK', files: [w.uri] }); return; } catch (e) { if (e && /cancel/i.test(e.message || '')) return; } }
         toast(esc(T('Appuie longuement sur l\'image pour l\'enregistrer, puis ajoute-la à ta story Instagram.')));
         return;
       }

@@ -1,4 +1,4 @@
-/* ROUTA – rappels intelligents, défis et badges et sécurité au volant. */
+/* ROUTACK – rappels intelligents, défis et badges et sécurité au volant. */
 (function () {
   'use strict';
   const A = window.ROUTA, X = window.ROUTA_X;
@@ -76,7 +76,7 @@
     const ref = body.querySelector('#cdIcs'); if (!ref) return;
     const c = carnet(); const est = kmEstimate();
     const box = el('<div><h3>' + esc(T('Kilométrage')) + '</h3><div class="row"><label class="field grow" for="cxOdo">' + esc(T('Compteur actuel (km)')) + '<input id="cxOdo" type="number" inputmode="numeric" placeholder="' + (est != null ? esc(String(est)) : '') + '"></label><label class="field grow" for="cxSvc">' + esc(T('Prochain service à (km)')) + '<input id="cxSvc" type="number" inputmode="numeric" value="' + (c.serviceKm || '') + '"></label></div>' +
-      (est != null ? '<p class="muted small">' + esc(T('Estimation actuelle : {k} km (compteur noté + trajets suivis par ROUTA).', { k: nf(est) })) + '</p>' : '') + '</div>');
+      (est != null ? '<p class="muted small">' + esc(T('Estimation actuelle : {k} km (compteur noté + trajets suivis par ROUTACK).', { k: nf(est) })) + '</p>' : '') + '</div>');
     ref.parentNode.insertBefore(box, ref.nextSibling);
     box.querySelector('#cxOdo').onchange = (e) => { const v = parseInt(e.target.value, 10); if (v > 0) { const cc = carnet(); cc.odo = { km: v, at: Date.now() }; store.set('routa.carnet', cc); toast(T('Kilométrage enregistré.')); } };
     box.querySelector('#cxSvc').onchange = (e) => { const v = parseInt(e.target.value, 10); const cc = carnet(); cc.serviceKm = v > 0 ? v : null; store.set('routa.carnet', cc); toast(T('Rappel de service enregistré.')); };
@@ -105,10 +105,10 @@
     };
   }
   const BADGES = [
-    ['first', 'Premier trajet', 'Un premier trajet suivi par ROUTA', (s) => [s.n, 1]],
-    ['km100', '100 km', 'Rouler 100 km avec ROUTA', (s) => [s.km, 100]],
-    ['km1000', '1 000 km', 'Rouler 1 000 km avec ROUTA', (s) => [s.km, 1000]],
-    ['km5000', '5 000 km', 'Rouler 5 000 km avec ROUTA', (s) => [s.km, 5000]],
+    ['first', 'Premier trajet', 'Un premier trajet suivi par ROUTACK', (s) => [s.n, 1]],
+    ['km100', '100 km', 'Rouler 100 km avec ROUTACK', (s) => [s.km, 100]],
+    ['km1000', '1 000 km', 'Rouler 1 000 km avec ROUTACK', (s) => [s.km, 1000]],
+    ['km5000', '5 000 km', 'Rouler 5 000 km avec ROUTACK', (s) => [s.km, 5000]],
     ['zen', 'Conduite zen', '5 trajets avec un score de 85 ou plus', (s) => [s.zen, 5]],
     ['perfect', 'Sans faute', 'Un trajet de 20 km ou plus avec 100 sur 100', (s) => [s.perfect ? 1 : 0, 1]],
     ['long', 'Longue route', 'Un trajet de 300 km d\'un coup', (s) => [s.long ? 1 : 0, 1]],
@@ -144,7 +144,7 @@
       '<div class="sub" style="margin-top:6px">' + nf(mc.km) + ' / 500 km · ' + esc(T('score moyen')) + ' ' + (mc.sc == null ? '–' : mc.sc) + (mc.done ? ' · <b style="color:var(--accent)">' + esc(T('Défi réussi')) + '</b>' : '') + '</div></div>' +
       '<h3>' + esc(T('Badges')) + ' · ' + Object.keys(got).length + ' / ' + BADGES.length + '</h3>' +
       '<div class="tiles">' + BADGES.map(([id, name, desc, f]) => { const [v, g] = f(s); const ok = !!got[id]; return '<div class="tile" style="cursor:default;' + (ok ? '' : 'opacity:.55') + '">' + IC.medal.replace('<svg ', '<svg style="stroke:' + (ok ? 'var(--accent)' : 'var(--muted)') + '" ') + '<span><b>' + esc(T(name)) + '</b><br><span class="muted small" style="font-weight:400">' + esc(T(desc)) + '</span>' + (ok ? '' : bar(v, g)) + '</span></div>'; }).join('') + '</div>' +
-      '<p class="muted small">' + esc(T('Les badges se débloquent tout seuls quand tu roules avec ROUTA. Ils restent sur ce téléphone.')) + '</p>', 'badges');
+      '<p class="muted small">' + esc(T('Les badges se débloquent tout seuls quand tu roules avec ROUTACK. Ils restent sur ce téléphone.')) + '</p>', 'badges');
   }
 
   /* ---------- branchement au menu ---------- */
@@ -160,7 +160,7 @@
 
   /* =========================================================
      #034 FEUX DE CIRCULATION : emplacement connu (OpenStreetMap), à partir d'un zoom de quartier.
-     ROUTA n'affiche jamais si un feu est rouge ou vert : cette information n'existe pas en temps réel.
+     ROUTACK n'affiche jamais si un feu est rouge ou vert : cette information n'existe pas en temps réel.
      ========================================================= */
   const map = A.map;
   const SIG = { tiles: new Map(), feats: new Map(), busy: false, t: 0 };

@@ -1,4 +1,4 @@
-# ROUTA – mise à jour iPhone
+# ROUTACK – mise à jour iPhone
 
 Déjà fait sur le Mac (16.11.2026) : `RoutaMap.swift` mis à jour dans le projet Xcode (carte à plat, écran allumé en navigation, musique baissée pendant les annonces, enregistrement de la story dans Photos) et autorisation « Photos » ajoutée dans `Info.plist`. Copie de sécurité : `app/sauvegarde-2026-11-16/`.
 

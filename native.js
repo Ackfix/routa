@@ -1,4 +1,4 @@
-/* ROUTA – position GPS par l'iPhone (une seule autorisation, celle d'iOS). Sur le web et Android, rien ne change. */
+/* ROUTACK – position GPS par l'iPhone (une seule autorisation, celle d'iOS). Sur le web et Android, rien ne change. */
 (function () {
   'use strict';
   const C = window.Capacitor;
@@ -46,7 +46,7 @@
   };
 })();
 
-/* ROUTA – carte native iPhone.
+/* ROUTACK – carte native iPhone.
    Dans l'app iPhone, la carte est dessinée par l'iPhone (MapLibre natif) sous l'interface web.
    La carte web reste en coulisses pour la logique (positions, clics, lieux) mais ne dessine plus rien.
    Sur le site web et Android, ce fichier ne fait rien. */

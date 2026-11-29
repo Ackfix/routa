@@ -1,4 +1,4 @@
-/* ROUTA – fonctions en plus : radar de pluie, sur le trajet (ZFE, travaux, faune), pauses,
+/* ROUTACK – fonctions en plus : radar de pluie, sur le trajet (ZFE, travaux, faune), pauses,
    verglas pendant la navigation, carnet de voyage et trajets habituels. Tout reste discret et visuel. */
 (function () {
   'use strict';
@@ -433,7 +433,7 @@
     const body = openSheet(T('Carnet de voyage'),
       '<div class="limgrid">' + [[cs.length, T('pays')], [cols.length, T('cols et routes')], [Math.round(V.km), 'km']].map(([n, l]) => '<div class="limcell"><div class="limv">' + n + '</div><div class="sub">' + esc(l) + '</div></div>').join('') + '</div>' +
       '<h3>' + esc(T('Pays traversés')) + '</h3>' +
-      (cs.length ? '<div class="row wrap">' + cs.map(([cc]) => '<span class="pill">' + flag(cc) + ' ' + esc(T((C[cc] && C[cc].name) || cc)) + '</span>').join('') + '</div>' : '<p class="muted small">' + esc(T('Les pays où tu roules avec ROUTA s\'ajoutent ici tout seuls.')) + '</p>') +
+      (cs.length ? '<div class="row wrap">' + cs.map(([cc]) => '<span class="pill">' + flag(cc) + ' ' + esc(T((C[cc] && C[cc].name) || cc)) + '</span>').join('') + '</div>' : '<p class="muted small">' + esc(T('Les pays où tu roules avec ROUTACK s\'ajoutent ici tout seuls.')) + '</p>') +
       '<h3>' + esc(T('Mes voyages')) + '</h3>' +
       '<button class="btn block" id="vyAdd">' + esc('+ ' + T('Ajouter un voyage')) + '</button>' +
       (V.notes || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map((n) => '<button class="card tap" data-note="' + esc(n.id) + '"><div class="ico" style="background:#FFB86B">' + IC.globe + '</div><div class="grow"><b>' + esc(n.place) + '</b><div class="sub">' + esc([n.date ? new Date(n.date + 'T12:00').toLocaleDateString(A.I18N && A.I18N.lang === 'sr' ? 'sr-Latn' : (A.I18N && A.I18N.lang) || 'fr', { day: 'numeric', month: 'long', year: 'numeric' }) : '', n.cc ? flag(n.cc) + ' ' + T((C[n.cc] && C[n.cc].name) || n.cc) : ''].filter(Boolean).join(' · ')) + '</div>' + (n.note ? '<div class="sub">' + esc(n.note) + '</div>' : '') + '</div></button>').join('') +

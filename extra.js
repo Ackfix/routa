@@ -1,4 +1,4 @@
-/* ROUTA – convois, rassemblements, points, partage de trajet, navigation TomTom,
+/* ROUTACK – convois, rassemblements, points, partage de trajet, navigation TomTom,
    bornes et parkings libres, cols et météo, carnet de la voiture, voiture garée. */
 (function () {
 'use strict';
@@ -109,7 +109,7 @@ async function startShare(hours) {
   if (!DB.sb) { toast('Le partage demande le mode en ligne.'); return; }
   X.share = { until: Date.now() + (hours || 2) * 3600000 }; store.set('routa.share', X.share);
   pushPresence(true); updateShareBtn();
-  shareLink('ROUTA', (S.me.pseudo || 'Un ami') + ' partage son trajet en direct avec toi :', appUrl() + 'suivi.html?id=' + encodeURIComponent(S.me.id));
+  shareLink('ROUTACK', (S.me.pseudo || 'Un ami') + ' partage son trajet en direct avec toi :', appUrl() + 'suivi.html?id=' + encodeURIComponent(S.me.id));
 }
 function stopShare() { X.share = null; store.set('routa.share', null); pushPresence(true); updateShareBtn(); toast('Partage de position arrêté.'); }
 function openShareSheet() {
@@ -120,7 +120,7 @@ function openShareSheet() {
       : '<div class="row"><button class="btn grow" data-h="1">1 heure</button><button class="btn grow" data-h="3">3 heures</button><button class="btn soft grow" data-h="8">8 heures</button></div>') +
     '<p class="muted small">Le lien s\'arrête tout seul à la fin du temps choisi.</p>', 'share');
   body.querySelectorAll('[data-h]').forEach((b) => { b.onclick = () => { closeSheet(); startShare(+b.dataset.h); }; });
-  const a = body.querySelector('#shAgain'); if (a) a.onclick = () => shareLink('ROUTA', (S.me.pseudo || 'Un ami') + ' partage son trajet en direct avec toi :', appUrl() + 'suivi.html?id=' + encodeURIComponent(S.me.id));
+  const a = body.querySelector('#shAgain'); if (a) a.onclick = () => shareLink('ROUTACK', (S.me.pseudo || 'Un ami') + ' partage son trajet en direct avec toi :', appUrl() + 'suivi.html?id=' + encodeURIComponent(S.me.id));
   const s = body.querySelector('#shStop'); if (s) s.onclick = () => { closeSheet(); stopShare(); };
 }
 function updateShareBtn() { const b = $('btnShareTrip'); if (b) b.classList.toggle('active', !!(X.share && X.share.until > Date.now())); }
@@ -192,9 +192,9 @@ async function createConvoy(name) {
   if (error) { toast('Le convoi n\'a pas pu être créé. Réessaie.'); return; }
   X.convoy = c; saveConvoy(); subscribeConvoy(); convoyMsgs = [];
   openConvoy();
-  shareLink('ROUTA', convoyInvite(c), appUrl() + '?convoi=' + c.id);
+  shareLink('ROUTACK', convoyInvite(c), appUrl() + '?convoi=' + c.id);
 }
-function convoyInvite(c) { return TRX('Rejoins mon convoi « {n} » sur ROUTA. Dans l\'app : Menu › Convoi › Rejoindre, code {c}. Ou ouvre ce lien :', { n: c.name, c: c.id }); }
+function convoyInvite(c) { return TRX('Rejoins mon convoi « {n} » sur ROUTACK. Dans l\'app : Menu › Convoi › Rejoindre, code {c}. Ou ouvre ce lien :', { n: c.name, c: c.id }); }
 function leaveConvoy() {
   if (convoyChan && DB.sb) DB.sb.removeChannel(convoyChan); convoyChan = null;
   X.convoy = null; saveConvoy(); closeSheet(); toast('Tu as quitté le convoi.');
@@ -247,7 +247,7 @@ async function openConvoy() {
     await send('Destination : ' + myDest.name); toast('Destination partagée avec le convoi.');
   };
   body.querySelectorAll('[data-q]').forEach((b) => { b.onclick = () => send(b.dataset.q); });
-  body.querySelector('#cvInvite').onclick = () => shareLink('ROUTA', convoyInvite(c), appUrl() + '?convoi=' + c.id);
+  body.querySelector('#cvInvite').onclick = () => shareLink('ROUTACK', convoyInvite(c), appUrl() + '?convoi=' + c.id);
   body.querySelector('#cvLeave').onclick = leaveConvoy;
   const chat = body.querySelector('.cvchat'); if (chat) chat.scrollTop = chat.scrollHeight;
 }
@@ -328,7 +328,7 @@ function openEvent(id) {
     await loadEvents(); openEvent(e.id);
   };
   body.querySelector('#evNav').onclick = () => { closeSheet(); chooseDestination({ name: e.title, sub: 'Rassemblement', lat: e.lat, lon: e.lon }); };
-  body.querySelector('#evShare').onclick = () => shareLink('ROUTA', 'Rassemblement « ' + e.title + ' » le ' + fmtWhen(e.starts_at) + ' :', appUrl() + '?event=' + e.id);
+  body.querySelector('#evShare').onclick = () => shareLink('ROUTACK', 'Rassemblement « ' + e.title + ' » le ' + fmtWhen(e.starts_at) + ' :', appUrl() + '?event=' + e.id);
   const del = body.querySelector('#evDel'); if (del) del.onclick = async () => { await DB.sb.from('events').delete().eq('id', e.id); closeSheet(); await loadEvents(); toast('Rassemblement supprimé.'); };
 }
 setInterval(() => {
@@ -958,7 +958,7 @@ setInterval(() => {
     parked.warned = true; store.set('routa.parked', parked);
     vibrate([200, 100, 200]); say('Ton parking se termine dans ' + Math.max(0, Math.round(left)) + ' minutes');
     toast('<b>Parking :</b> fin dans ' + Math.max(0, Math.round(left)) + ' min.', { action: 'Voir', onAction: openParked, ms: 15000 });
-    try { if (window.Notification && Notification.permission === 'granted') new Notification('ROUTA', { body: 'Ton parking se termine dans ' + Math.max(0, Math.round(left)) + ' min.' }); } catch (e) { /* */ }
+    try { if (window.Notification && Notification.permission === 'granted') new Notification('ROUTACK', { body: 'Ton parking se termine dans ' + Math.max(0, Math.round(left)) + ' min.' }); } catch (e) { /* */ }
   }
 }, 30000);
 X.arrived = (dest) => {
@@ -1015,8 +1015,8 @@ function openInstall() {
     ['Touche le menu <b>⋮</b>', 'En haut à droite de Chrome.'],
     ['Choisis <b>« Installer l\'application »</b> ou <b>« Ajouter à l\'écran d\'accueil »</b>', 'Puis confirme.']
   ];
-  const body = openSheet('Installer ROUTA',
-    '<p>Ajoute ROUTA sur ton écran d\'accueil : elle s\'ouvre en plein écran, comme une vraie app, en un seul appui.</p>' +
+  const body = openSheet('Installer ROUTACK',
+    '<p>Ajoute ROUTACK sur ton écran d\'accueil : elle s\'ouvre en plein écran, comme une vraie app, en un seul appui.</p>' +
     (installEvt ? '<button class="btn block" id="instNow">Installer maintenant</button><p class="muted small">Ou à la main :</p>' : '') +
     steps.map((st, i) => '<div class="card"><div class="ico" style="background:#FF8A3D;border-radius:22px;color:#0E1116;font-weight:800">' + (i + 1) + '</div><div class="grow"><b>' + st[0] + '</b><div class="sub">' + st[1] + '</div></div></div>').join('') +
     '<button class="btn soft block" id="instLater">Plus tard</button>', 'install');
@@ -1178,7 +1178,7 @@ async function openOffline(st) {
     (c0 ? '<div class="card"><div class="grow"><b>' + esc(st.mode === 'place' && st.place ? st.place.name : st.mode === 'country' ? TRX((C[st.cc || cc] && C[st.cc || cc].name) || (st.cc || cc)) : st.mode === 'view' ? TRX('Zone affichée') : TRX('Autour de moi')) + (st.mode === 'country' ? '' : ' · ' + km + ' km') + '</b><div class="sub">' + esc(TRX('Environ {s}', { s: mb(est) })) + (zmax < 14 ? ' · ' + esc(TRX('routes et villes (moins de petits détails)')) : '') + '</div></div></div>' : '<p class="muted small">' + esc(st.mode === 'me' ? TRX('J\'attends ta position GPS…') : TRX('Choisis un lieu.')) + '</p>') +
     '<div id="offProg" class="muted small" hidden></div>' +
     '<button class="btn block" id="offGo"' + (c0 ? '' : ' disabled') + '>' + esc(TRX('Télécharger cette zone')) + '</button>' +
-    (est > 400 * 1048576 ? '<p class="muted small">' + esc(TRX('Grande zone : utilise le Wi-Fi et garde ROUTA ouvert pendant le téléchargement.')) + '</p>' : '<p class="muted small">' + esc(TRX('Utilise le Wi-Fi de préférence.')) + '</p>') +
+    (est > 400 * 1048576 ? '<p class="muted small">' + esc(TRX('Grande zone : utilise le Wi-Fi et garde ROUTACK ouvert pendant le téléchargement.')) + '</p>' : '<p class="muted small">' + esc(TRX('Utilise le Wi-Fi de préférence.')) + '</p>') +
     (zones.length ? '<h3>' + esc(TRX('Zones enregistrées')) + '</h3>' + zones.map((z) => '<div class="card"><div class="grow"><b>' + esc(z.name) + '</b><div class="sub">' + esc(new Date(z.at).toLocaleDateString()) + ' · ' + z.km + ' km</div></div><button class="iconbtn small" data-del="' + esc(z.id) + '" aria-label="' + esc(TRX('Supprimer')) + '">' + ic('trash') + '</button></div>').join('') : '') +
     '<p class="muted small">' + esc(TRX('La carte de ta région se télécharge aussi toute seule, en arrière-plan.')) + '</p>', 'offline');
   body.querySelectorAll('#offMode button').forEach((b) => { b.onclick = () => openOffline(Object.assign(st, { mode: b.dataset.m })); });
@@ -1281,7 +1281,7 @@ const PA_ICO = {
   rest: '<svg viewBox="0 0 24 24"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/></svg>'
 };
 function proFavs() { const f = (PRO.favs || []).filter((k) => PRO_RULES[k]); return f.length ? f : Object.keys(PRO_RULES); }
-/* App fermée pendant la conduite automatique : on ne compte pas le temps où ROUTA ne voyait rien comme de la conduite */
+/* App fermée pendant la conduite automatique : on ne compte pas le temps où ROUTACK ne voyait rien comme de la conduite */
 (function proResume() {
   const c = PRO.segs[PRO.segs.length - 1];
   if (PRO.on && PRO.auto && c && !c.e && c.a === 'drive' && PRO.lastTick && Date.now() - PRO.lastTick > 5 * MIN) { c.e = PRO.lastTick; PRO.segs.push({ a: 'break', s: PRO.lastTick, e: null }); store.set('routa.pro', PRO); }
@@ -1427,7 +1427,7 @@ function openProLog() {
   const t = proLogText();
   const body = openSheet('Relevé des 14 derniers jours',
     (t ? '<pre class="prolog">' + esc(t) + '</pre><button class="btn block" id="proShare">Partager le relevé</button>' : '<div class="empty">Aucune activité enregistrée.</div>') +
-    '<p class="muted small">Relevé indicatif tenu par ROUTA, gardé uniquement sur ce téléphone.</p>', 'prolog');
+    '<p class="muted small">Relevé indicatif tenu par ROUTACK, gardé uniquement sur ce téléphone.</p>', 'prolog');
   const b = body.querySelector('#proShare');
   if (b) b.onclick = async () => { try { if (navigator.share) await navigator.share({ title: TRX('Relevé de conduite'), text: t }); else { await navigator.clipboard.writeText(t); toast(TRX('Relevé copié.')); } } catch (e) { /* annulé */ } };
 }

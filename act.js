@@ -1,4 +1,4 @@
-/* ROUTA – #066 Suivi des activités (Premium, étiquette seulement pendant les tests).
+/* ROUTACK – #066 Suivi des activités (Premium, étiquette seulement pendant les tests).
    Marche, randonnée, course et vélo : distance, durée, vitesse ou allure, dénivelé positif (si le téléphone donne l'altitude).
    Le suivi de conduite (#009) n'est pas touché. Tout reste sur ce téléphone. */
 (function () {
@@ -73,7 +73,7 @@
     if (cur) {
       h += '<div class="card" style="display:block"><b>' + esc(typeName(cur.type)) + ' · ' + esc(cur.run ? T('en cours') : T('en pause')) + '</b><div id="actLive">' + statsGrid(cur) + '</div></div>' +
         '<div class="row">' + (cur.run ? '<button class="btn soft grow" id="actPause">' + esc(T('Pause')) + '</button>' : '<button class="btn soft grow" id="actResume">' + esc(T('Reprendre')) + '</button>') + '<button class="btn grow" id="actStop">' + esc(T('Terminer')) + '</button></div>' +
-        '<p class="muted small">' + esc(T('Garde ROUTA ouvert pendant l\'activité : le suivi s\'arrête si l\'app est fermée.')) + '</p>';
+        '<p class="muted small">' + esc(T('Garde ROUTACK ouvert pendant l\'activité : le suivi s\'arrête si l\'app est fermée.')) + '</p>';
     } else {
       h += '<h3>' + esc(T('Nouvelle activité')) + '</h3><div class="seg" id="actType">' + TYPES.map(([k, n], i) => '<button data-k="' + k + '"' + (i === 0 ? ' class="on"' : '') + '>' + esc(T(n)) + '</button>').join('') + '</div>' +
         '<button class="btn primary block" id="actGo">' + esc(T('Démarrer')) + '</button>';

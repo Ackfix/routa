@@ -1,4 +1,4 @@
-/* ROUTA – priorités basses du cahier des charges, regroupées dans « Explorer autour » et quelques outils.
+/* ROUTACK – priorités basses du cahier des charges, regroupées dans « Explorer autour » et quelques outils.
    Données réelles uniquement (OpenStreetMap, Open-Meteo, Wikipédia) ; rien n'est inventé. Premium = étiquette seulement. */
 (function () {
   'use strict';
@@ -162,7 +162,7 @@
   }
   function openLoop() {
     const view = 'xloop', title = T('Parcours en boucle');
-    const body = openSheet(title, '<p class="muted small">' + esc(T('Choisis l\'activité et la distance : ROUTA calcule une boucle qui revient à ton point de départ.')) + '</p>' +
+    const body = openSheet(title, '<p class="muted small">' + esc(T('Choisis l\'activité et la distance : ROUTACK calcule une boucle qui revient à ton point de départ.')) + '</p>' +
       '<div class="seg" id="lpMode"><button data-m="walk" class="on">' + esc(T('À pied')) + '</button><button data-m="bike">' + esc(T('Vélo')) + '</button></div>' +
       '<div class="seg" id="lpKm" style="margin-top:8px"></div>' +
       '<div class="seg" id="lpDir" style="margin-top:8px">' + [['N', 'Nord'], ['E', 'Est'], ['S', 'Sud'], ['W', 'Ouest'], ['?', 'Au hasard']].map(([k, n], i) => '<button data-d="' + k + '"' + (i === 4 ? ' class="on"' : '') + '>' + esc(T(n)) + '</button>').join('') + '</div>' +
@@ -187,7 +187,7 @@
   /* ---------- #035 destination surprise ---------- */
   function openSurprise() {
     const view = 'xsurp', title = T('Destination surprise');
-    const body = openSheet(title, '<p class="muted small">' + esc(T('ROUTA tire au sort un spot ou un col de la carte, à la distance que tu choisis.')) + '</p>' +
+    const body = openSheet(title, '<p class="muted small">' + esc(T('ROUTACK tire au sort un spot ou un col de la carte, à la distance que tu choisis.')) + '</p>' +
       '<div class="seg" id="spKm">' + [[20, '< 20 km'], [50, '20 – 50 km'], [120, '50 – 120 km']].map(([k, n], i) => '<button data-k="' + k + '"' + (i === 1 ? ' class="on"' : '') + '>' + n + '</button>').join('') + '</div>' +
       '<button class="btn primary block" id="spGo" style="margin-top:10px">' + esc(T('Surprends-moi')) + '</button><div id="spOut"></div>', view);
     body.querySelectorAll('#spKm button').forEach((b) => { b.onclick = () => body.querySelectorAll('#spKm button').forEach((x) => x.classList.toggle('on', x === b)); });
@@ -249,13 +249,13 @@
     const sos = k ? k.sos.filter(([l]) => /dépann|panne|TCS|ADAC|ACI|ACI|police|Police|Polizia/i.test(l)) : [];
     const link = c ? 'https://www.openstreetmap.org/?mlat=' + c.lat.toFixed(5) + '&mlon=' + c.lon.toFixed(5) + '#map=17/' + c.lat.toFixed(5) + '/' + c.lon.toFixed(5) : '';
     const body = openSheet(T('En panne'),
-      '<div class="banner warnb">' + IC.sos + '<span>' + esc(T('En cas de danger ou de blessé, appelle les secours : ROUTA ne les contacte pas automatiquement.')) + '</span></div>' +
+      '<div class="banner warnb">' + IC.sos + '<span>' + esc(T('En cas de danger ou de blessé, appelle les secours : ROUTACK ne les contacte pas automatiquement.')) + '</span></div>' +
       assistHtml() +
       (k ? '<a class="btn block sosbtn" href="tel:' + esc(k.main) + '">' + esc(T('Appeler le {n}', { n: k.main })) + '</a>' + sos.map(([l, n]) => '<a class="card tap telrow" href="tel:' + esc(n) + '"><div class="grow"><b>' + esc(T(l)) + '</b></div><div class="val">' + esc(n) + '</div></a>').join('') : '') +
       '<h3>' + esc(T('Sécurise-toi')) + '</h3><div class="card"><div class="grow"><div class="sub">' + esc(T('Feux de détresse, gilet avant de sortir, triangle derrière le véhicule, puis attends derrière la glissière si tu es sur autoroute.')) + (k && k.must && k.must.length ? '<br>' + esc(T('Obligatoire ici')) + ' : ' + k.must.map((m) => esc(T(m))).join(', ') : '') + '</div></div></div>' +
       (c ? '<h3>' + esc(T('Ma position')) + '</h3><div class="card"><div class="grow"><b>' + c.lat.toFixed(5) + ', ' + c.lon.toFixed(5) + '</b><div class="sub">' + esc(T('À donner au dépanneur ou aux secours.')) + '</div></div></div><button class="btn soft block" id="bdShare">' + esc(T('Partager ma position')) + '</button>' : '<p class="muted">' + esc(T('Position inconnue pour le moment.')) + '</p>') +
       '<button class="btn soft block" id="bdGar">' + esc(T('Garages et dépanneurs proches')) + '</button>', 'breakdown');
-    const sh = body.querySelector('#bdShare'); if (sh) sh.onclick = async () => { const txt = T('Je suis en panne ici : {u}', { u: link }); try { if (navigator.share) { await navigator.share({ title: 'ROUTA', text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(txt); toast(esc(T('Position copiée.'))); } catch (e) { toast(esc(link)); } };
+    const sh = body.querySelector('#bdShare'); if (sh) sh.onclick = async () => { const txt = T('Je suis en panne ici : {u}', { u: link }); try { if (navigator.share) { await navigator.share({ title: 'ROUTACK', text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(txt); toast(esc(T('Position copiée.'))); } catch (e) { toast(esc(link)); } };
     body.querySelector('#bdGar').onclick = openRepair;
     bindAssist(body);
   }
@@ -371,7 +371,7 @@
   };
 
 
-  /* ---------- #033 ROUTA Moments : une anecdote locale à l'arrivée, seulement si activé (Wikipédia, source citée) ---------- */
+  /* ---------- #033 ROUTACK Moments : une anecdote locale à l'arrivée, seulement si activé (Wikipédia, source citée) ---------- */
   async function moment(p) {
     if (!S.settings.moments || !p) return;
     const lg = /^(fr|en|de|it|pt|es|tr|sq|sr)$/.test(A.I18N.lang) ? A.I18N.lang : 'fr';
@@ -383,7 +383,7 @@
       const ex = await getJson('https://' + lg + '.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exsentences=3&pageids=' + pick.pageid + '&format=json&origin=*', 8000);
       const pg = ex.query && ex.query.pages && ex.query.pages[pick.pageid]; const txt = pg && pg.extract; if (!txt) return;
       const url = 'https://' + lg + '.wikipedia.org/?curid=' + pick.pageid;
-      toast('<b>' + esc(T('ROUTA Moments')) + '</b> · ' + esc(pick.title) + ' (' + esc(fmtDist(pick.dist)) + ')', { action: T('Lire'), ms: 12000, onAction: () => {
+      toast('<b>' + esc(T('ROUTACK Moments')) + '</b> · ' + esc(pick.title) + ' (' + esc(fmtDist(pick.dist)) + ')', { action: T('Lire'), ms: 12000, onAction: () => {
         openSheet(pick.title, '<p>' + esc(txt) + '</p><p class="muted small">' + esc(T('Extrait de Wikipédia (licence CC BY-SA).')) + ' <a href="' + esc(url) + '" target="_blank" rel="noopener" style="color:var(--info)">' + esc(T('Lire l\'article')) + '</a></p>', 'xmoment');
       } });
     } catch (e) { /* rien à raconter */ }

@@ -1,4 +1,4 @@
-name: Android (ROUTA)
+name: Android (ROUTACK)
 
 on:
   workflow_dispatch:
@@ -34,7 +34,7 @@ jobs:
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.ackfix.routa",
-            "appName": "ROUTA",
+            "appName": "ROUTACK",
             "webDir": "www",
             "server": { "url": "https://routa.ackfix.com", "cleartext": false },
             "android": { "backgroundColor": "#0E1116" },
