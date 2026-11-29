@@ -25,7 +25,7 @@ window.ROUTA_CONFIG = {
   loginProviders: { google: true },
   loginRequired: true,
   // Abonnement PRO (Google Play Billing) : essai 7 jours
-  proPay: true,
+  proPay: false,   // passera à true quand le compte marchand Google Payments et l'abonnement « pro » existeront dans la Play Console
 
   // Nombre de testeurs visé avant l'ouverture au public (affiché dans « Mon avis »)
   testerGoal: 100,
