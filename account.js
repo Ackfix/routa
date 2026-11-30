@@ -12,6 +12,7 @@
   const ON = CFG.loginProviders || {};
   if (!Object.keys(ON).some((k) => ON[k]) || !window.supabase) return;
   const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, detectSessionInUrl: true, storageKey: 'routa.auth' } });
+  window.ROUTA_SB = sb;
   const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* */ } };
   const T = (s) => (window.ROUTA && window.ROUTA.I18N ? window.ROUTA.I18N.t(s) : s);

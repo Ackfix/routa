@@ -23,7 +23,9 @@
     payOn: () => !!CFG.proPay && native
   };
   if (native && CFG.proPay) {
-    const check = () => Promise.resolve().then(() => BL.restore()).then((r) => { grant(!!(r && r.active)); }).catch(() => { /* hors ligne : on garde le droit actuel quelques jours */ });
+    // PRO offert (amis) : l'e-mail du compte Google figure dans la table pro_offert de Supabase
+    const offert = () => { const sb = window.ROUTA_SB; if (!sb) return Promise.resolve(false); return Promise.resolve(sb.rpc('routa_pro_offert')).then((x) => !!(x && x.data === true)).catch(() => null); };
+    const check = () => Promise.all([Promise.resolve().then(() => BL.restore()).catch(() => null), offert()]).then((a) => { const r = a[0], o = a[1]; if (r === null && !o) return; /* hors ligne : on garde le droit actuel quelques jours */ grant(!!((r && r.active) || o)); }).catch(() => {});
     setTimeout(check, 3000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
   }
