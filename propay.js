@@ -40,7 +40,7 @@
   ];
   const priceFor = (cc) => { const z = ZONES.find((x) => x[0].includes(cc)) || ZONES[1]; return { m: z[1], y: z[2] }; };
 
-  const FEATS = ['Temps de conduite', 'Tournée de livraisons', 'Interdictions de circuler', 'Mes échéances', 'Cadran de conduite', 'Plusieurs véhicules', 'Spots, routes et cols', 'Convois'];
+  const FEATS = ['Temps de conduite', 'Tournée de livraisons', 'Mes échéances', 'Cadran de conduite', 'Plusieurs véhicules', 'Spots, routes et cols', 'Convois'];
 
   function openPay() {
     const pr = priceFor(A.S.country || 'CH');
@@ -83,7 +83,7 @@
   const open0 = X.open;
   X.open = (k) => { if (k === 'propay') { openPay(); return true; } return open0 ? open0(k) : false; };
   // Fonctions PRO : sur l'app Android, l'écran d'abonnement s'ouvre à la place (posé une fois tous les scripts chargés)
-  const GATED = ['plan', 'convoy', 'events', 'checklists', 'cols', 'voyage', 'pro', 'tour', 'bans', 'docs', 'prolog', 'truckstop', 'restrictions', 'drive', 'dash'];
+  const GATED = ['plan', 'convoy', 'events', 'checklists', 'cols', 'voyage', 'pro', 'tour', 'docs', 'prolog', 'truckstop', 'restrictions', 'drive', 'dash'];
   window.addEventListener('DOMContentLoaded', () => {
     const o = X.open;
     X.open = (k) => { if (GATED.includes(k) && window.ROUTA_PRO.payOn() && !window.ROUTA_PRO.active()) { openPay(); return true; } return o ? o(k) : false; };

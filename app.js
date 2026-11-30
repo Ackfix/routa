@@ -3840,6 +3840,7 @@ function openMenu() {
       v.ev && X.open && ['chargers', XI.plug || ic('charge'), 'Bornes libres'],
       ['mapview', '<svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>', 'Affichage de la carte'],
       X.openTrips && ['trips', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>', 'Mes trajets'],
+      XO('bans') && xt('bans'),
       X.openOffline && ['offline', '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>', 'Carte hors connexion']
     ]],
     ['Sorties et convois', [
@@ -3853,7 +3854,6 @@ function openMenu() {
     ['Pro', [
       X.openPro && ['pro', PROI, 'Temps de conduite'],
       XO('tour') && xt('tour'),
-      XO('bans') && xt('bans'),
       XO('docs') && xt('docs'),
       X.openProLog && ['prolog', '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/></svg>', 'Relevé de conduite'],
       ['truckstop', ic('truckstop'), 'Aires poids lourds'],
@@ -3861,7 +3861,7 @@ function openMenu() {
     ]]
   ];
   // #008 : fonctions classées Premium (étiquette seulement pendant les tests, rien n'est verrouillé)
-  const PREM_TILES = ['plan', 'convoy', 'events', 'checklists', 'spots', 'cols', 'voyage', 'pro', 'tour', 'bans', 'docs', 'prolog', 'truckstop', 'restrictions'];
+  const PREM_TILES = ['plan', 'convoy', 'events', 'checklists', 'spots', 'cols', 'voyage', 'pro', 'tour', 'docs', 'prolog', 'truckstop', 'restrictions'];
   const tile = (t) => '<button class="tile" data-k="' + t[0] + '">' + (PREM_TILES.includes(t[0]) ? '<i class="prem tileprem">PRO</i>' : '') + t[1] + '<span>' + t[2] + '</span></button>';
   const body = openSheet('Menu',
     '<button class="card tap menuprof" data-k="profile"><span class="avatarmini" style="background:' + curColor() + ';color:' + (lum(curColor()) > 0.5 ? '#0E1116' : '#FFFFFF') + '">' + esc(initials(S.me.pseudo || '?')) + '</span><span class="grow"><b>' + esc(S.me.pseudo || 'Mon profil') + '</b><span class="sub">' + esc(visLabel(S.me.vis)) + (S.me.points ? ' · ' + S.me.points + ' pts' : '') + '</span></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>' +
