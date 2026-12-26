@@ -71,6 +71,11 @@ jobs:
       - name: Démarrer un Android 15 émulé
         run: |
           set -euo pipefail
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDK_BIN=$(dirname "$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -1)")
+          test -x "$SDK_BIN/sdkmanager"
+          export PATH="$SDK_BIN:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          printf '%s\n' "$SDK_BIN" "$ANDROID_HOME/platform-tools" "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
           test -e /dev/kvm
           sudo chmod 666 /dev/kvm
           sdkmanager --install 'system-images;android-35;google_apis;x86_64'
