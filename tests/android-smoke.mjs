@@ -29,7 +29,7 @@ async function saveNative(input, prefix){
     const xml=adb('shell','cat','/data/local/tmp/rk-ci.xml');
     console.log('PICKER VISIBLE', (xml.match(/(?:text|content-desc)="[^"]+"/g)||[]).filter(x=>/save|download|folder|recent|ROUTACK/i.test(x)).slice(0,20).join(' '));
     const nodes=xml.match(/<node[^>]+>/g)||[];
-    for(const el of nodes){if((el.includes('text="Save"')||el.includes(':id/action_menu_save"'))&&/enabled="true"/.test(el)){
+    for(const el of nodes){if((/text="save"/i.test(el)||el.includes(':id/action_menu_save"'))&&/enabled="true"/.test(el)){
       const b=el.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);if(b)return [Math.floor((+b[1]+ +b[3])/2),Math.floor((+b[2]+ +b[4])/2)];}}
     return false;
   },'document picker save unavailable',10);
