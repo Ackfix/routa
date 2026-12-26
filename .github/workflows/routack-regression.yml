@@ -63,7 +63,7 @@ jobs:
           sed -i '/super.onCreate(savedInstanceState);/a\        android.webkit.WebView.setWebContentsDebuggingEnabled(true);' "$D/MainActivity.java"
           python3 - <<'PY'
           from pathlib import Path
-          p=Path('app/build.gradle'); s=p.read_text(); i=s.index('dependencies {')+len('dependencies {'); s=s[:i]+"\n    implementation 'org.maplibre.gl:android-sdk:11.8.0'\n    implementation 'com.squareup.okhttp3:okhttp:4.12.0'\n    implementation 'com.android.billingclient:billing:8.0.0'"+s[i:]; p.write_text(s)
+          p=Path('app/build.gradle'); s=p.read_text(); i=s.index('dependencies {')+len('dependencies {'); s=s[:i]+"\n    implementation 'org.maplibre.gl:android-sdk:11.8.4'\n    implementation 'com.squareup.okhttp3:okhttp:4.12.0'\n    implementation 'com.android.billingclient:billing:8.0.0'"+s[i:]; p.write_text(s)
           p=Path('app/src/main/AndroidManifest.xml'); s=p.read_text(); mark='<uses-permission android:name="android.permission.INTERNET" />'; assert mark in s; s=s.replace(mark,mark+'\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="com.android.vending.BILLING" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />'); p.write_text(s)
           PY
           chmod +x gradlew
@@ -97,6 +97,12 @@ jobs:
           adb -s emulator-5554 logcat -c
           adb -s emulator-5554 shell am start -n com.ackfix.routa/.MainActivity
           node tests/android-smoke.mjs
+          pid=$(adb -s emulator-5554 shell pidof com.ackfix.routa | tr -d '\r')
+          test -n "$pid"
+          sleep 30
+          test "$pid" = "$(adb -s emulator-5554 shell pidof com.ackfix.routa | tr -d '\r')"
+          if adb -s emulator-5554 logcat -d -b crash | grep -E 'Fatal signal|FATAL EXCEPTION'; then exit 1; fi
+          echo "PASS application remains alive, no fatal crash recorded"
       - name: Collecter exclusivement les erreurs natives et arrêter l'émulateur
         if: always()
         run: |
