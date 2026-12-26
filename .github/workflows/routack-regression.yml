@@ -79,9 +79,18 @@ jobs:
           test -e /dev/kvm
           sudo chmod 666 /dev/kvm
           sdkmanager --install 'system-images;android-35;google_apis;x86_64'
-          echo no | avdmanager create avd --force --name routack_ci --package 'system-images;android-35;google_apis;x86_64' --device 'pixel_5'
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          unset ANDROID_SDK_HOME
+          mkdir -p "$ANDROID_AVD_HOME"
+          printf '%s\n' "ANDROID_USER_HOME=$ANDROID_USER_HOME" "ANDROID_EMULATOR_HOME=$ANDROID_EMULATOR_HOME" "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          "$SDK_BIN/avdmanager" create avd --force --name routack_ci --package 'system-images;android-35;google_apis;x86_64' --device 'pixel_5' --path "$ANDROID_AVD_HOME/routack_ci.avd" < <(printf 'no\n')
+          test -f "$ANDROID_AVD_HOME/routack_ci.ini"
+          test -f "$ANDROID_AVD_HOME/routack_ci.avd/config.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx routack_ci
           "$ANDROID_HOME/emulator/emulator" -avd routack_ci -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -feature -Vulkan -memory 2048 > /tmp/routack-emulator.log 2>&1 &
-          timeout 180 adb -s emulator-5554 wait-for-device || { tail -60 /tmp/routack-emulator.log; exit 1; }
+          timeout -k 10 180 adb -s emulator-5554 wait-for-device || { tail -60 /tmp/routack-emulator.log; exit 1; }
           timeout 300 sh -c 'until [ "$(timeout 5 adb -s emulator-5554 shell getprop sys.boot_completed | tr -d "\r")" = "1" ]; do sleep 2; done' || { tail -60 /tmp/routack-emulator.log; exit 1; }
           adb -s emulator-5554 shell input keyevent 82
           adb -s emulator-5554 install -g /tmp/routack-test/android/app/build/outputs/apk/debug/app-debug.apk
