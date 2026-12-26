@@ -837,6 +837,7 @@ async function evAvail(avId) {
   (j.connectors || []).forEach((c) => { const cur = (c.availability && c.availability.current) || {}; av += cur.available || 0; tot += c.total || 0; (c.availability && c.availability.perPowerLevel || []).forEach((p) => { max = Math.max(max, p.powerKW || 0); }); });
   return { av, tot, max };
 }
+X.evNearby = TT ? evNearby : null; X.evAvail = TT ? evAvail : null;
 async function openChargers() {
   if (!TT) { toast('Disponibilité des bornes bientôt disponible.'); return; }
   const c = here();

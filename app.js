@@ -808,6 +808,7 @@ function updateMatched(now, acc) {
    On place donc le curseur là où la voiture EST (et sera à la fin du glissement), le long de la route. */
 function myView(ahead) {
   const N = S.nav;
+  if (N && isFixedRoute(N.R) && N.fixedPaused && S.pos) return {lat:S.pos.lat,lon:S.pos.lon,heading:S.heading};
   const spd = S.speed || 0;
   const age = S.fixAt ? Math.max(0, Math.min(2.5, (Date.now() - S.fixAt) / 1000)) + 0.35 : 0;
   const go = spd > 2 ? spd * Math.min(3.5, age + (ahead || 0)) : 0;
@@ -1300,6 +1301,7 @@ function filterSpeed(c, now) {
 setInterval(() => {
   // délai adapté au rythme réel du GPS (Android envoie parfois une position toutes les 3 à 5 s) : on ne passe pas à 0 entre deux relevés
   if (S.speed && S.fixAt && Date.now() - S.fixAt > Math.max(4000, Math.min(12000, (S.fixIv || 1000) * 2.5))) { S.speed = 0; S.moving = false; updateSpeed(); }
+  if (S.nav && isFixedRoute(S.nav.R) && !fixedGpsOK() && !S.nav.fixedPaused) pauseFixedNav('gps');
 }, 1000);
 function updateSpeed() {
   const box = $('speedBox');
@@ -1410,7 +1412,7 @@ function springStep(x, v, target, smooth, dt) {
   return [target + (d + tmp) * e, (v - w * tmp) * e];
 }
 const sAng = (a) => ((((a % 360) + 540) % 360) - 180);
-function drvActive() { return !!S.pos && !document.hidden && (!!S.nav || !!S.moving || (S.speed || 0) > 2); }
+function drvActive() { return !!S.pos && !document.hidden && !(S.nav && isFixedRoute(S.nav.R) && S.nav.fixedPaused) && (!!S.nav || !!S.moving || (S.speed || 0) > 2); }
 function drvStart() { if (!DRV.raf && drvActive()) { DRV.last = 0; DRV.raf = requestAnimationFrame(drvFrame); } }
 function drvCenterFor(lat, lon, bearing, zoom, off) {
   // centre de la carte qui place le point (lat, lon) au décalage « off » (pixels) de l'écran, pour ce cap et ce zoom
@@ -1984,9 +1986,10 @@ async function chooseDestination(dest) {
       body.appendChild(wc);
       wc.querySelector('#pvWheel').onchange = (e) => { S.settings.wheelchair = e.target.checked; saveSettings(); chooseDestination(dest); };
     }
-    if (softMode()) return;
+    if (softMode()) { addRouteTools(body); return; }
     routeCountries(R, dest);
     if (window.ROUTA_X && ROUTA_X.preview) ROUTA_X.preview(R, dest, body);
+    addRouteTools(body);
   } catch (e) {
     if (!current()) return;
     const eb = openSheet(dest.name, '<p>Impossible de calculer le trajet pour le moment. Vérifie ta connexion et réessaie.</p><button class="btn block" id="retryRoute">Réessayer</button>', 'preview');
@@ -2099,7 +2102,7 @@ function startNav(R, dest) {
   S.follow = true; S.puckAt = Date.now() + 1100; S.lastCam = null; $('btnLocate').classList.add('active');
   requestWake();
   drawRoute(R, 0);
-  checkRoundabouts(R);
+  if (!isFixedRoute(R)) checkRoundabouts(R);
   saveActiveNav();
   const first = R.steps[1] || R.steps[0];
   say("C'est parti. " + stepText(R.steps[0]) + '. Puis, ' + stepText(first).toLowerCase());
@@ -2119,6 +2122,7 @@ function saveTrip(N) {
 /* Reprise d'un trajet interrompu (app fermée, téléphone redémarré…) */
 function saveActiveNav() {
   const N = S.nav; if (!N) return;
+  if (isFixedRoute(N.R)) { store.set('routa.activeNav',null); return; }
   const X = window.ROUTA_X;
   store.set('routa.activeNav', { dest: N.dest, mode: N.mode || 'car', via: X && X.via ? X.via.filter((v) => !v.done).map((v) => ({ name: v.name, lat: v.lat, lon: v.lon })) : [], at: Date.now() });
 }
@@ -2169,12 +2173,12 @@ function carSync(force) {
   const now = Date.now(); if (!force && now - carLast < 900) return; carLast = now;
   const t = (x) => I18N.t(x);
   const st = {
-    navigating: !!S.nav, tomtomKey: CFG.tomtomKey || '', traffic: !!S.settings.traffic,
+    navigating: !!S.nav && !S.nav.fixedPaused, tomtomKey: CFG.tomtomKey || '', traffic: !!S.settings.traffic,
     labels: { dest: t('Destinations'), report: t('Signaler'), stop: t('Arrêter'), empty: t('Aucune destination enregistrée : ajoute des favoris sur ton téléphone.') },
     alerts: CAR_ALERTS.map((k) => ({ k, label: t(ALERT_TYPES[k].label) })),
     places: carPlaces()
   };
-  if (S.nav) {
+  if (S.nav && !S.nav.fixedPaused) {
     Object.assign(st, S.nav.car || {}, { destName: S.nav.dest.name, destLat: S.nav.dest.lat, destLon: S.nav.dest.lon });
     if (carSentRoute !== S.nav.R) { carSentRoute = S.nav.R; st.routeId = uuid(); st.route = S.nav.R.coords.map((c) => [+c.lon.toFixed(6), +c.lat.toFixed(6)]); }
   } else if (carSentRoute) { carSentRoute = null; st.routeId = ''; st.route = []; }
@@ -2241,11 +2245,15 @@ function project(R, p, from, to) {
 }
 function navUpdate() {
   const N = S.nav; if (!N || !S.pos) return;
+  const fixed=isFixedRoute(N.R); if (fixed && !fixedGpsOK()) {pauseFixedNav('gps');return;}
+  const moved=N.lastP?dist(N.lastP,S.pos):0;
   if (N.lastP) { const dd = dist(N.lastP, S.pos); if (dd < 500) N.trav = (N.trav || 0) + dd; }
   N.lastP = S.pos;
   const R = N.R;
-  let pr = project(R, S.pos, N.seg - 3, N.seg + 300);
-  if (pr.d > 40) {
+  let maxSeg=N.seg+300;
+  if (fixed) { const maxAlong=(N.along||0)+Math.max(120,Math.min(600,moved+100)); maxSeg=Math.min(R.coords.length-1,N.seg+1); while(maxSeg<R.coords.length-1 && R.cum[maxSeg]<maxAlong)maxSeg++; }
+  let pr = project(R, S.pos, N.seg - 3, maxSeg);
+  if (!fixed && pr.d > 40) {
     // on ne « saute » plus vers une autre partie du trajet qui passerait juste à côté : seulement si on y est vraiment
     const g = project(R, S.pos, 0, R.coords.length - 1);
     if (g.d < 25 && g.d < pr.d) pr = g;
@@ -2258,6 +2266,8 @@ function navUpdate() {
     const A0 = pointAt(R, pr.along), A1 = pointAt(R, pr.along + 30);
     if (dist(A0, A1) > 5) { const dh = Math.abs((((bearing(A0, A1) - S.heading) % 360) + 540) % 360 - 180); wrongDir = dh > 60; }
   }
+  if (fixed && (far || wrongDir || !accOk)) {pauseFixedNav('offroute');return;}
+  if (fixed) N.fixedPaused=false;
   if ((far || wrongDir) && accOk) {
     N.offCount++;
     if (N.offCount >= 2 && Date.now() - N.lastReroute > 8000) { reroute(); return; }
@@ -2271,7 +2281,7 @@ function navUpdate() {
   drawRoute(R, pr.seg);
 
   const remaining = Math.max(0, R.total - N.along);
-  if (remaining < 30) { arrive(); return; }
+  if (remaining < 30 && (!R.balade || (N.trav||0)>Math.min(R.total*0.5,500))) { arrive(); return; }
 
   let i = R.stepEnds.findIndex((e) => e > N.along + 3);
   if (i < 0) i = R.steps.length - 1;
@@ -2300,16 +2310,17 @@ function navUpdate() {
 }
 async function reroute() {
   const N = S.nav; if (!N) return;
+  if (isFixedRoute(N.R)) {pauseFixedNav('offroute');return;}
   N.lastReroute = Date.now(); N.offCount = 0;
   $('navInstr').textContent = 'Nouveau calcul…';
   say('Nouveau calcul du trajet');
   try {
     const hd = S.heading != null && (S.speed || 0) > 2.5 ? Math.round(S.heading) : null; // le nouveau calcul part dans le sens où roule la voiture (pas de demi-tour inutile)
     const R = await fetchRoute(Object.assign({}, S.pos, { hd }), N.dest);
-    if (!S.nav) return;
+    if (S.nav !== N) return;
     Object.assign(S.nav, { R, along: 0, seg: 0, spoken: {}, snap: null, offCount: 0 });
     drawRoute(R, 0); checkRoundabouts(R); navUpdate();
-  } catch (e) { toast("Impossible de recalculer pour l'instant. On réessaie."); }
+  } catch (e) { if(S.nav===N)toast("Impossible de recalculer pour l'instant. On réessaie."); }
 }
 function arrive() {
   const name = S.nav.dest.name;
@@ -3774,6 +3785,7 @@ function onboarding() {
 
 /* ======================= Boutons ======================= */
 function openK(k) {
+    if (typeof k === 'string' && k.startsWith('addon-')) { const z = window.ROUTA_ADDONS; const f = z && z[k.slice(6)]; if (typeof f === 'function') f(); return; }
     if (k === 'drivers') openProfile();
     else if (k === 'spots') openSpots();
     else if (k === 'feedback') openFeedback();
@@ -3824,6 +3836,50 @@ function openCredits() {
   ];
   openSheet(I18N.t('Crédits de la carte'), L.map(([n, d, u]) => '<a class="card tap" href="' + esc(u) + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="grow"><b>' + esc(n) + '</b><span class="sub">' + esc(d) + '</span></span></a>').join(''), 'credits');
 }
+/* Outils complémentaires : mêmes composants visuels et navigation existante. */
+const ADDON_LANGS = ['fr','en','tr','de','it','pt','es','sq','sr'];
+const ADDON_TEXT = {"tools":["Outils de trajet","Trip tools","Sürüş araçları","Fahrtwerkzeuge","Strumenti di viaggio","Ferramentas de viagem","Herramientas de viaje","Mjete udhëtimi","Alati za putovanje"],"budget":["Budget du trajet","Trip budget","Yolculuk bütçesi","Fahrtbudget","Budget del viaggio","Orçamento da viagem","Presupuesto del viaje","Buxheti i udhëtimit","Budžet putovanja"],"split":["Partage des frais","Split costs","Masraf paylaşımı","Kosten teilen","Dividi le spese","Dividir despesas","Dividir gastos","Ndarja e shpenzimeve","Podela troškova"],"balade":["Balade en voiture","Scenic drive","Araba gezisi","Autotour","Giro in auto","Passeio de carro","Paseo en coche","Shëtitje me makinë","Vožnja automobilom"],"discoverroads":["Mes routes à découvrir","My roads to discover","Keşfedilecek yollarım","Meine Entdeckerrouten","Le mie strade da scoprire","Estradas a descobrir","Mis rutas por descubrir","Rrugët për të zbuluar","Moji putevi za otkrivanje"],"arriveby":["Arriver à une heure précise","Arrive by a time","Belirli saatte varış","Zu einer Uhrzeit ankommen","Arrivare a un orario preciso","Chegar a uma hora certa","Llegar a una hora concreta","Mbërritje në orar","Dolazak u određeno vreme"],"preflight":["Fiche avant départ","Pre-departure checklist","Yola çıkış özeti","Abfahrtsübersicht","Scheda prima della partenza","Ficha antes da partida","Ficha antes de salir","Fleta para nisjes","Pregled pre polaska"],"ev":["Planificateur électrique","EV planner","Elektrikli araç planlayıcı","E-Auto-Planer","Pianificatore elettrico","Planeador elétrico","Planificador eléctrico","Planifikues elektrik","Planer električnog vozila"],"offlineguide":["Guidage hors connexion","Offline guidance","Çevrimdışı navigasyon","Offline-Navigation","Navigazione offline","Navegação offline","Navegación sin conexión","Navigim pa internet","Oflajn navigacija"],"mileage":["Carnet kilométrique","Mileage log","Kilometre günlüğü","Fahrtenbuch","Registro chilometrico","Registo de quilometragem","Registro de kilometraje","Regjistri i kilometrave","Evidencija kilometraže"],"gpx":["Import / export GPX","GPX import / export","GPX içe / dışa aktar","GPX Import / Export","Importa / esporta GPX","Importar / exportar GPX","Importar / exportar GPX","Import / eksport GPX","GPX uvoz / izvoz"],"back":["Retour à l’itinéraire","Back to route","Rotaya dön","Zurück zur Route","Torna al percorso","Voltar à rota","Volver a la ruta","Kthehu te itinerari","Nazad na rutu"],"gps":["Guidage en pause : GPS imprécis ou indisponible.","Guidance paused: GPS inaccurate or unavailable.","Navigasyon duraklatıldı: GPS belirsiz veya yok.","Navigation pausiert: GPS ungenau oder nicht verfügbar.","Navigazione in pausa: GPS impreciso o non disponibile.","Navegação em pausa: GPS impreciso ou indisponível.","Navegación en pausa: GPS impreciso o no disponible.","Navigimi në pauzë: GPS i pasaktë ose i padisponueshëm.","Navigacija pauzirana: GPS neprecizan ili nedostupan."],"offroute":["Guidage en pause : tu es hors du tracé. Recalcul indisponible.","Guidance paused: off route. Rerouting unavailable.","Navigasyon duraklatıldı: rota dışında. Yeniden hesaplama yok.","Navigation pausiert: abseits der Route. Keine Neuberechnung.","Navigazione in pausa: fuori percorso. Ricalcolo non disponibile.","Navegação em pausa: fora da rota. Recálculo indisponível.","Navegación en pausa: fuera de ruta. Recálculo no disponible.","Navigimi në pauzë: jashtë itinerarit. Rillogaritja nuk është e mundur.","Navigacija pauzirana: van rute. Preračunavanje nije dostupno."],"offlinewarn":["Tracé enregistré : pas de trafic, fermeture ni recalcul en direct. Vérifie la signalisation.","Saved route: no live traffic, closures or rerouting. Check road signs.","Kayıtlı rota: canlı trafik, kapanış veya yeniden hesaplama yok. Levhalara uy.","Gespeicherte Route: kein Live-Verkehr, Sperren oder Neuberechnen. Verkehrsschilder beachten.","Percorso salvato: niente traffico, chiusure o ricalcolo in diretta. Rispetta la segnaletica.","Rota guardada: sem trânsito, encerramentos ou recálculo em direto. Respeita a sinalização.","Ruta guardada: sin tráfico, cierres ni recálculo en directo. Respeta las señales.","Itinerar i ruajtur: pa trafik, mbyllje ose rillogaritje në kohë reale. Respekto sinjalistikën.","Sačuvana ruta: nema saobraćaja uživo, zatvaranja ili preračunavanja. Poštuj signalizaciju."],"loopwarn":["Boucle calculée : retour au départ prévu. Pas de trafic en direct ni de recalcul automatique.","Calculated loop: returns to the start. No live traffic or automatic rerouting.","Hesaplanan tur: başlangıca dönüş. Canlı trafik veya otomatik hesaplama yok.","Berechnete Rundfahrt: zurück zum Start. Kein Live-Verkehr oder automatische Neuberechnung.","Percorso circolare: ritorno alla partenza. Nessun traffico in diretta o ricalcolo automatico.","Circuito calculado: regresso à partida. Sem trânsito em direto nem recálculo automático.","Circuito calculado: regreso al inicio. Sin tráfico en directo ni recálculo automático.","Qark i llogaritur: kthim në nisje. Pa trafik në kohë reale ose rillogaritje automatike.","Izračunata kružna ruta: povratak na polazak. Nema saobraćaja uživo ni automatskog preračunavanja."],"invalid":["Aperçu indisponible : recalcule l’itinéraire et vérifie ta position.","Preview unavailable: recalculate the route and check your position.","Önizleme kullanılamıyor: rotayı yeniden hesapla ve konumunu kontrol et.","Vorschau nicht verfügbar: Route neu berechnen und Position prüfen.","Anteprima non disponibile: ricalcola il percorso e verifica la posizione.","Pré-visualização indisponível: recalcula a rota e verifica a posição.","Vista previa no disponible: vuelve a calcular la ruta y comprueba tu posición.","Pamja paraprake nuk është e mundur: rillogarit itinerarin dhe kontrollo pozicionin.","Pregled nije dostupan: preračunaj rutu i proveri položaj."],"active":["Arrête d’abord la navigation en cours.","Stop the current guidance first.","Önce mevcut navigasyonu durdur.","Zuerst die aktuelle Navigation beenden.","Interrompi prima la navigazione in corso.","Para primeiro a navegação atual.","Detén primero la navegación actual.","Ndalo fillimisht navigimin aktual.","Prvo zaustavi trenutnu navigaciju."]};
+function addonText(key) { const row = ADDON_TEXT[key]; return row ? row[Math.max(0, ADDON_LANGS.indexOf(I18N.lang))] : key; }
+function addonTiles(keys) {
+  const Z = window.ROUTA_ADDONS || {};
+  const icons = { budget:'fuel',split:'friends',balade:'car',discoverroads:'spot',arriveby:'clock',preflight:'flag',ev:'charge',offlineguide:'layers',mileage:'clock',gpx:'nav' };
+  return (keys || Object.keys(icons)).filter(k => typeof Z[k] === 'function').map(k => ['addon-'+k,ic(icons[k]),esc(addonText(k))]);
+}
+function openAddonTools() {
+  const saved = S.preview;
+  const tiles = addonTiles(['budget','split','arriveby','preflight','ev','offlineguide','gpx']);
+  const body = openSheet(addonText('tools'),'<div class="tiles'+(tiles.length%3===1?' two':'')+'">'+tiles.map(t=>'<button class="tile" data-k="'+t[0]+'">'+t[1]+'<span>'+t[2]+'</span></button>').join('')+'</div>'+(saved?'<button class="btn ghost block" id="adBack">'+esc(addonText('back'))+'</button>':''),'addontools');
+  body.querySelectorAll('[data-k]').forEach(b=>{b.onclick=()=>openK(b.dataset.k);});
+  const back=body.querySelector('#adBack'); if(back)back.onclick=()=>{if(S.preview!==saved)return; if(isFixedRoute(saved.R))addonPreviewRoute(saved.R,saved.dest);else chooseDestination(saved.dest);};
+}
+function addRouteTools(body) {
+  if (!window.ROUTA_ADDONS || !addonTiles().length || !body || !body.querySelector('#goNav')) return;
+  const b=el('<button class="btn soft block" id="routeAddonTools">'+ic('gear')+esc(addonText('tools'))+'</button>');
+  b.onclick=openAddonTools; body.querySelector('#goNav').insertAdjacentElement('afterend',b);
+}
+function isFixedRoute(R) { return !!(R && (R.offlineGuide || R.balade)); }
+function fixedGpsOK() { return !!S.pos && Number.isFinite(S.fixAt) && Date.now()-S.fixAt<=15000 && S.fixAt<=Date.now() && Number.isFinite(S.acc) && S.acc>=0 && S.acc<=30; }
+function canStartAddon(R,dest) {
+  if (S.nav || !isFixedRoute(R) || !fixedGpsOK() || !dest || !Number.isFinite(dest.lat) || !Number.isFinite(dest.lon)) return false;
+  if (!Array.isArray(R.coords) || R.coords.length<2 || !R.coords.every(p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180) || !Array.isArray(R.cum) || R.cum.length!==R.coords.length || !R.cum.every((v,i)=>Number.isFinite(v)&&v>=0&&(!i||v>=R.cum[i-1])) || !Number.isFinite(R.total)||R.total<=0||!Number.isFinite(R.duration)||R.duration<=0 || !Array.isArray(R.steps)||R.steps.length<2||!R.steps.every(s=>s&&s.maneuver)||!Array.isArray(R.stepEnds)||R.stepEnds.length!==R.steps.length) return false;
+  if (R.offlineGuide) return !!(window.ROUTA_ADDONS && window.ROUTA_ADDONS.canStartOffline && window.ROUTA_ADDONS.canStartOffline(R,dest));
+  const v=veh(); return !v.heavy&&!v.two&&!v.cyclo&&R.mode==='car'&&dist(S.pos,R.coords[0])<=180;
+}
+function addonPreviewRoute(R,dest) {
+  if (S.nav) {toast(esc(addonText('active')));return false;}
+  if (!canStartAddon(R,dest)) {toast(esc(addonText('invalid')));return false;}
+  S.routeReq=(S.routeReq||0)+1; S.tpTok=(S.tpTok||0)+1; S.preview={R,dest}; setDestMarker(dest); drawRoute(R,0); fitRoute(R); stopFollow();
+  const body=openSheet(dest.name,'<div class="row"><div class="grow"><div><span class="eta">'+esc(fmtDur(R.duration))+'</span> <span class="etarest">'+esc(fmtDist(R.total))+'</span></div></div></div><div class="banner warnb">'+ic('info')+'<span>'+esc(addonText(R.offlineGuide?'offlinewarn':'loopwarn'))+'</span></div><button class="btn block" id="goNav">'+ic('nav')+esc(I18N.t('Démarrer'))+'</button>','preview');
+  body.querySelector('#goNav').onclick=()=>{if(!canStartAddon(R,dest)){toast(esc(addonText('invalid')));return;}S.mode=R.mode||'car';closeSheet();startNav(R,dest);};
+  addRouteTools(body); return true;
+}
+function pauseFixedNav(reason) {
+  const N=S.nav;if(!N||!isFixedRoute(N.R))return;
+  if (N.fixedPaused && N.fixedPauseReason===reason) return;
+  N.fixedPaused=true; N.fixedPauseReason=reason; N.snap=null; N.car=null;
+  $('navDist').textContent='–'; $('navInstr').textContent=addonText(reason); $('navArrow').innerHTML=ic('info'); $('navThen').hidden=true;
+  $('etaRest').textContent='–'; $('etaMin').textContent='–'; carSync(true);
+}
 function openMenu() {
   const X = window.ROUTA_X || {}; const XI = X.icons || {};
   const fr = X.pendingCount ? X.pendingCount() : 0;
@@ -3873,6 +3929,8 @@ function openMenu() {
     ]]
   ];
   // #008 : fonctions classées Premium (étiquette seulement pendant les tests, rien n'est verrouillé)
+  const addons = addonTiles();
+  if (addons.length) groups.splice(groups.length - 1, 0, [addonText('tools'), addons]);
   const PREM_TILES = ['plan', 'convoy', 'events', 'checklists', 'spots', 'cols', 'voyage', 'pro', 'tour', 'docs', 'prolog', 'truckstop', 'restrictions'];
   const tile = (t) => '<button class="tile" data-k="' + t[0] + '">' + (PREM_TILES.includes(t[0]) ? '<i class="prem tileprem">PRO</i>' : '') + t[1] + '<span>' + t[2] + '</span></button>';
   const body = openSheet('Menu',
@@ -3949,7 +4007,7 @@ if (!store.get('routa.mig096', false)) { S.settings.voice = false; S.settings.re
 if (!store.get('routa.mig0913', false)) { S.settings.traffic = true; S.settings.showPlaces = true; S.settings.showTransit = false; saveSettings(); store.set('routa.mig0913', true); }
 S.settings.mapType = 'plan';
 S.settings.relief3d = false;
-window.ROUTA = { myView, roadMatch, openFeedback, TRACE, roadKey: () => RD.lastKey, __near: (q) => { const I = roadIndex(q); const x = (q.lon - I.c.lon) * I.kx, y = (q.lat - I.c.lat) * I.ky, o = {}; for (const sg of I.segs) { const A = sg.line.pts[sg.i], B = sg.line.pts[sg.i + 1], dx = B[0] - A[0], dy = B[1] - A[1], L2 = dx * dx + dy * dy || 1; let t = ((x - A[0]) * dx + (y - A[1]) * dy) / L2; t = Math.max(0, Math.min(1, t)); const d = Math.hypot(x - A[0] - t * dx, y - A[1] - t * dy); if (d < 40) { const k = sg.line.key + ' ow' + sg.line.ow + ' h' + Math.round((Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360); o[k] = Math.min(o[k] || 1e9, Math.round(d)); } } return o; }, CUR_COLORS, alertVisible, renderAlerts, reroute, saveActiveNav, alongRoute, clearPois, pickVia, updateSpeed, enterSearch, exitSearch, S, DB, map, CFG, I18N, esc, ic, el, toast, openSheet, closeSheet, userClose, say, vibrate, uuid, dist, fmtDist, fmtDur, fmtClock, ago, store, saveMe, pushPresence, chooseDestination, initials, veh, openDriver, startNav, openSpot, openPoi, capLimit, openCursor, openK, overpass, inCH, geoReverse, openCountry, renderSpots, geoSearch, parseOsm, renderPoiList, showPois, ohParse, ohStatus, OVERPASS_FILTER };
+window.ROUTA = { addonPreviewRoute, addonStopFollow:stopFollow, myView, roadMatch, openFeedback, TRACE, roadKey: () => RD.lastKey, __near: (q) => { const I = roadIndex(q); const x = (q.lon - I.c.lon) * I.kx, y = (q.lat - I.c.lat) * I.ky, o = {}; for (const sg of I.segs) { const A = sg.line.pts[sg.i], B = sg.line.pts[sg.i + 1], dx = B[0] - A[0], dy = B[1] - A[1], L2 = dx * dx + dy * dy || 1; let t = ((x - A[0]) * dx + (y - A[1]) * dy) / L2; t = Math.max(0, Math.min(1, t)); const d = Math.hypot(x - A[0] - t * dx, y - A[1] - t * dy); if (d < 40) { const k = sg.line.key + ' ow' + sg.line.ow + ' h' + Math.round((Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360); o[k] = Math.min(o[k] || 1e9, Math.round(d)); } } return o; }, CUR_COLORS, alertVisible, renderAlerts, reroute, saveActiveNav, alongRoute, clearPois, pickVia, updateSpeed, enterSearch, exitSearch, S, DB, map, CFG, I18N, esc, ic, el, toast, openSheet, closeSheet, userClose, say, vibrate, uuid, dist, fmtDist, fmtDur, fmtClock, ago, store, saveMe, pushPresence, chooseDestination, initials, veh, openDriver, startNav, openSpot, openPoi, capLimit, openCursor, openK, overpass, inCH, geoReverse, openCountry, renderSpots, geoSearch, parseOsm, renderPoiList, showPois, ohParse, ohStatus, OVERPASS_FILTER };
 if (!S.me || !S.me.pseudo) onboarding(); else boot();
 
 })();

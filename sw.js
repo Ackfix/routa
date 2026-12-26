@@ -1,7 +1,7 @@
 /* ROUTACK – service worker : l'app s'ouvre même avec un réseau faible. */
-const CACHE = 'routa-v1.1.07';
+const CACHE = 'routa-v1.1.08';
 const MAPC = 'routa-map';
-const SHELL = ['./', './index.html', './style.css', './app.js', './native.js', './extra.js', './pro2.js', './account.js', './propay.js', './i18n-q.js', './i18n-a.js', './i18n-c.js', './i18n-d.js', './i18n.js', './config.js', './countries.js', './aide.html', './confidentialite.html', './i18n-e.js', './i18n-f.js', './i18n-g.js', './i18n-h.js', './zfe.js', './dash.js', './plus.js', './pro.js', './more.js', './plan.js', './act.js', './cols.js', './low.js', './i18n-p.js', './i18n-m.js', './i18n-n.js', './veh-db.js', './vendor/maplibre-gl.js', './vendor/maplibre-gl.css', './vendor/supabase.min.js', './vendor/fonts.css', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
+const SHELL = ['./', './index.html', './style.css', './app.js', './native.js', './extra.js', './pro2.js', './account.js', './propay.js', './i18n-q.js', './i18n-a.js', './i18n-c.js', './i18n-d.js', './i18n.js', './config.js', './countries.js', './aide.html', './confidentialite.html', './i18n-e.js', './i18n-f.js', './i18n-g.js', './i18n-h.js', './zfe.js', './dash.js', './plus.js', './pro.js', './more.js', './plan.js', './act.js', './cols.js', './low.js', './i18n-p.js', './i18n-m.js', './i18n-n.js', './veh-db.js', './vendor/maplibre-gl.js', './vendor/maplibre-gl.css', './vendor/supabase.min.js', './vendor/fonts.css', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './app.js?v=1.0.64', './extra.js?v=1.0.40', './addon-budget.js', './addon-leisure.js', './addon-departure.js', './addon-ev.js', './addon-offline.js', './addon-export.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

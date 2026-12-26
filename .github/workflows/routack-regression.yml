@@ -1,7 +1,7 @@
 name: ROUTACK - tests de régression
 on:
   push:
-    branches: ['fix/navigation-regressions-20261226']
+    branches: ['fix/navigation-regressions-20261226', 'feature/roadkit-20261226']
   workflow_dispatch:
 permissions:
   contents: read
@@ -81,8 +81,8 @@ jobs:
           sdkmanager --install 'system-images;android-35;google_apis;x86_64'
           echo no | avdmanager create avd --force --name routack_ci --package 'system-images;android-35;google_apis;x86_64' --device 'pixel_5'
           "$ANDROID_HOME/emulator/emulator" -avd routack_ci -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -feature -Vulkan -memory 2048 > /tmp/routack-emulator.log 2>&1 &
-          timeout 150 adb -s emulator-5554 wait-for-device
-          timeout 180 sh -c 'until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d "\r")" = "1" ]; do sleep 2; done'
+          timeout 180 adb -s emulator-5554 wait-for-device || { tail -60 /tmp/routack-emulator.log; exit 1; }
+          timeout 300 sh -c 'until [ "$(timeout 5 adb -s emulator-5554 shell getprop sys.boot_completed | tr -d "\r")" = "1" ]; do sleep 2; done' || { tail -60 /tmp/routack-emulator.log; exit 1; }
           adb -s emulator-5554 shell input keyevent 82
           adb -s emulator-5554 install -g /tmp/routack-test/android/app/build/outputs/apk/debug/app-debug.apk
           adb -s emulator-5554 logcat -c
@@ -91,5 +91,6 @@ jobs:
       - name: Collecter exclusivement les erreurs natives et arrêter l'émulateur
         if: always()
         run: |
-          adb -s emulator-5554 logcat -d -b crash | grep -E 'Fatal signal|FATAL EXCEPTION|#0[0-3] pc' | tail -20 || true
-          adb -s emulator-5554 emu kill || true
+          timeout 15 adb -s emulator-5554 logcat -d -b crash | grep -E 'Fatal signal|FATAL EXCEPTION|#0[0-3] pc' | tail -20 || true
+          timeout 15 adb -s emulator-5554 emu kill || true
+          tail -50 /tmp/routack-emulator.log || true
