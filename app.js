@@ -3,7 +3,7 @@
 'use strict';
 
 const CFG = window.ROUTA_CONFIG || {};
-const VERSION = '0.9.9';
+const VERSION = '0.9.15';
 const I18N = window.ROUTA_I18N || { lang: 'fr', t: (s) => s, speech: 'fr-FR', valhalla: 'fr-FR', langs: { fr: 'Français' }, setLang() {} };
 const $ = (id) => document.getElementById(id);
 
@@ -1867,13 +1867,17 @@ async function fetchOsrm(from, to) {
 }
 function drawRoute(R, doneIdx) {
   const src = map.getSource('route'); const done = map.getSource('done');
-  if (!src) return;
-  if (!R) { src.setData({ type: 'FeatureCollection', features: [] }); done.setData({ type: 'FeatureCollection', features: [] }); return; }
+  if (!src || !done) return;
+  const empty = () => ({ type: 'FeatureCollection', features: [] });
+  const asLine = (coords) => coords.length > 1
+    ? { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: coords } }
+    : empty();
+  if (!R) { src.setData(empty()); done.setData(empty()); return; }
   const i = doneIdx || 0;
   const ahead = R.coords.slice(i).map((c) => [c.lon, c.lat]);
   const behind = R.coords.slice(0, i + 1).map((c) => [c.lon, c.lat]);
-  src.setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: ahead.length > 1 ? ahead : [] } });
-  done.setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: behind.length > 1 ? behind : [] } });
+  src.setData(asLine(ahead));
+  done.setData(asLine(behind));
 }
 function setDestMarker(d) {
   if (S.markers.dest) { S.markers.dest.remove(); S.markers.dest = null; }
@@ -1946,14 +1950,20 @@ async function transitPreview(dest) {
   }
 }
 async function chooseDestination(dest) {
+  const request = S.routeReq = (S.routeReq || 0) + 1;
+  S.tpTok = (S.tpTok || 0) + 1;
+  const current = () => S.routeReq === request && S.sheetView === 'preview';
   exitSearch();
   if (!S.pos) { toast("J'attends ta position GPS pour calculer le trajet…"); startGps(); map.flyTo({ center: [dest.lon, dest.lat], zoom: 14 }); return; }
   remember(dest);
   setDestMarker(dest);
   if (S.mode === 'transit') { transitPreview(dest); return; }
+  S.preview = null;
+  if (!S.nav) drawRoute(null);
   openSheet(dest.name, '<p class="muted">Calcul du trajet…</p>', 'preview');
   try {
     const R = await fetchRoute(S.pos, dest);
+    if (!current()) return;
     S.preview = { R, dest };
     drawRoute(R, 0); fitRoute(R); stopFollow();
     const arr = new Date(Date.now() + R.duration * 1000);
@@ -1978,12 +1988,13 @@ async function chooseDestination(dest) {
     routeCountries(R, dest);
     if (window.ROUTA_X && ROUTA_X.preview) ROUTA_X.preview(R, dest, body);
   } catch (e) {
+    if (!current()) return;
     const eb = openSheet(dest.name, '<p>Impossible de calculer le trajet pour le moment. Vérifie ta connexion et réessaie.</p><button class="btn block" id="retryRoute">Réessayer</button>', 'preview');
     eb.querySelector('#retryRoute').onclick = () => chooseDestination(dest);
     eb.insertBefore(modeSeg(dest), eb.firstChild);
   }
 }
-function cancelPreview() { if (!S.nav) { S.preview = null; drawRoute(null); setDestMarker(null); } }
+function cancelPreview() { S.routeReq = (S.routeReq || 0) + 1; S.tpTok = (S.tpTok || 0) + 1; if (!S.nav) { S.preview = null; drawRoute(null); setDestMarker(null); } }
 
 /* ======================= Navigation ======================= */
 const DIRS = { left: 'à gauche', right: 'à droite', 'slight left': 'légèrement à gauche', 'slight right': 'légèrement à droite', 'sharp left': 'franchement à gauche', 'sharp right': 'franchement à droite', straight: 'tout droit', uturn: 'demi-tour' };
@@ -3548,6 +3559,7 @@ async function routeCountries(R, dest) {
     if (q && q.cc && seq[seq.length - 1] !== q.cc) seq.push(q.cc);
     await new Promise((r) => setTimeout(r, 1100));
   }
+  if (S.sheetView !== 'preview' || !S.preview || S.preview.R !== R) return;
   const list = [...new Set(seq)].filter((cc) => CTRY[cc]);
   if (list.length < 2 && !(list.length === 1 && CTRY[list[0]].toll.type === 'vignette' && R.total > 30000)) return;
   const div = document.createElement('div');

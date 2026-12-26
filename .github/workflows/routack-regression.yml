@@ -1,0 +1,90 @@
+name: ROUTACK - tests de régression
+on:
+  push:
+    branches: ['fix/navigation-regressions-20261226']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Vérifier les ressources et les scripts
+        run: |
+          python3 - <<'PY'
+          import json, hashlib, pathlib
+          m=json.load(open('bundle.json'))
+          for f,h in m['files'].items(): assert hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest()==h,f
+          print('Manifest verified',len(m['files']))
+          PY
+          for file in *.js; do node --check "$file"; done
+          for file in tests/test-*.cjs; do node "$file"; done
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Construire uniquement un APK debug local
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/routack-test/www
+          python3 - <<'PY'
+          import json,shutil,pathlib,re,hashlib
+          root=pathlib.Path('/tmp/routack-test/www'); m=json.load(open('bundle.json'))
+          for f in m['files']:
+              p=root/f; p.parent.mkdir(parents=True,exist_ok=True); shutil.copy(f,p)
+          p=root/'config.js'; s=p.read_text()
+          s,n=re.subn(r'(loginRequired\s*:\s*)true',r'\g<1>false',s); assert n==1
+          for k in ('supabaseUrl','supabaseKey','tomtomKey'):
+              s,n=re.subn(r'('+k+r'\s*:\s*)[\'\"][^\'\"]*[\'\"]',r"\g<1>''",s); assert n==1,k
+          assert re.search(r'proPay\s*:\s*false',s)
+          p.write_text(s); m['files']['config.js']=hashlib.sha256(p.read_bytes()).hexdigest(); m['v']='99999999999999'; (root/'bundle.json').write_text(json.dumps(m))
+          PY
+          cd /tmp/routack-test
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund @capacitor/core@8.6.0 @capacitor/android@8.6.0 @capacitor/cli@8.6.0
+          printf '%s' '{"appId":"com.ackfix.routa","appName":"ROUTACK test","webDir":"www","server":{"hostname":"routa.ackfix.com","androidScheme":"https"},"android":{"backgroundColor":"#0E1116"},"loggingBehavior":"none"}' > capacitor.config.json
+          npx cap add android
+          cd android
+          D=app/src/main/java/com/ackfix/routa; mkdir -p "$D"
+          cp "$GITHUB_WORKSPACE"/android/*.java "$D"/
+          sed -i '/super.onCreate(savedInstanceState);/a\        android.webkit.WebView.setWebContentsDebuggingEnabled(true);' "$D/MainActivity.java"
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('app/build.gradle'); s=p.read_text(); i=s.index('dependencies {')+len('dependencies {'); s=s[:i]+"\n    implementation 'org.maplibre.gl:android-sdk:11.8.0'\n    implementation 'com.squareup.okhttp3:okhttp:4.12.0'\n    implementation 'com.android.billingclient:billing:8.0.0'"+s[i:]; p.write_text(s)
+          p=Path('app/src/main/AndroidManifest.xml'); s=p.read_text(); mark='<uses-permission android:name="android.permission.INTERNET" />'; assert mark in s; s=s.replace(mark,mark+'\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="com.android.vending.BILLING" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />'); p.write_text(s)
+          PY
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+      - name: Démarrer un Android 15 émulé
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          sudo chmod 666 /dev/kvm
+          sdkmanager --install 'system-images;android-35;google_apis;x86_64'
+          echo no | avdmanager create avd --force --name routack_ci --package 'system-images;android-35;google_apis;x86_64' --device 'pixel_5'
+          "$ANDROID_HOME/emulator/emulator" -avd routack_ci -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -feature -Vulkan -memory 2048 > /tmp/routack-emulator.log 2>&1 &
+          timeout 150 adb -s emulator-5554 wait-for-device
+          timeout 180 sh -c 'until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d "\r")" = "1" ]; do sleep 2; done'
+          adb -s emulator-5554 shell input keyevent 82
+          adb -s emulator-5554 install -g /tmp/routack-test/android/app/build/outputs/apk/debug/app-debug.apk
+          adb -s emulator-5554 logcat -c
+          adb -s emulator-5554 shell am start -n com.ackfix.routa/.MainActivity
+          node tests/android-smoke.mjs
+      - name: Collecter exclusivement les erreurs natives et arrêter l'émulateur
+        if: always()
+        run: |
+          adb -s emulator-5554 logcat -d -b crash | grep -E 'Fatal signal|FATAL EXCEPTION|#0[0-3] pc' | tail -20 || true
+          adb -s emulator-5554 emu kill || true
