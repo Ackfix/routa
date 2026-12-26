@@ -56,11 +56,12 @@ jobs:
           cp $GITHUB_WORKSPACE/android/RoutaUpdatePlugin.java $D/RoutaUpdatePlugin.java
           cp $GITHUB_WORKSPACE/android/RoutaAuthPlugin.java $D/RoutaAuthPlugin.java
           cp $GITHUB_WORKSPACE/android/RoutaBillingPlugin.java $D/RoutaBillingPlugin.java
+          cp $GITHUB_WORKSPACE/android/RoutaExportPlugin.java $D/RoutaExportPlugin.java
           python3 - <<'PY'
           p='app/build.gradle'
           s=open(p).read()
           i=s.index('dependencies {')+len('dependencies {')
-          s=s[:i]+"\n    implementation 'org.maplibre.gl:android-sdk:11.8.0'\n    implementation 'com.squareup.okhttp3:okhttp:4.12.0'\n    implementation 'com.android.billingclient:billing:8.0.0'"+s[i:]
+          s=s[:i]+"\n    implementation 'org.maplibre.gl:android-sdk:11.8.4'\n    implementation 'com.squareup.okhttp3:okhttp:4.12.0'\n    implementation 'com.android.billingclient:billing:8.0.0'"+s[i:]
           open(p,'w').write(s)
           PY
           grep -n "maplibre" app/build.gradle
@@ -110,3 +111,4 @@ jobs:
           gh release delete android-log --yes --cleanup-tag || true
           tail -c 200000 build.log > build-tail.log || echo "pas de journal" > build-tail.log
           gh release create android-log build-tail.log --title "Journal Android ${{ github.run_number }}" --notes "Journal de construction" --prerelease
+

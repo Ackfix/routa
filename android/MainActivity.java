@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RoutaUpdatePlugin.class);
         registerPlugin(RoutaAuthPlugin.class);
         registerPlugin(RoutaBillingPlugin.class);
+        registerPlugin(RoutaExportPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

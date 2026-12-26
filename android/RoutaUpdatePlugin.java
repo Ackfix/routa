@@ -143,7 +143,7 @@ public class RoutaUpdatePlugin extends Plugin {
         }
         String v = next.optString("v", "");
         int minNative = next.optInt("minNative", 0);
-        if (v.isEmpty() || v.compareTo(curV) <= 0 || minNative > 1 || v.equals(myPrefs().getString("badV", ""))) { r.put("updated", false); r.put("v", curV); return r; }
+        if (v.isEmpty() || v.compareTo(curV) <= 0 || minNative > 2 || v.equals(myPrefs().getString("badV", ""))) { r.put("updated", false); r.put("v", curV); return r; }
 
         File root = new File(getContext().getFilesDir(), "routa-www");
         File tmp = new File(root, v + ".tmp");
@@ -192,3 +192,4 @@ public class RoutaUpdatePlugin extends Plugin {
         return r;
     }
 }
+

@@ -143,17 +143,36 @@
   const lang=()=>A.I18N?.lang||'fr'; const locale=()=>lang()==='sr'?'sr-Latn':lang();
   const tr=(fr,en)=>translate(lang(),fr,en); const E=(fr,en)=>esc(tr(fr,en));
   const val=(r,n=2)=>Number(r).toLocaleString(locale(),{maximumFractionDigits:n});
+  const nativeExport=()=>root.Capacitor?.isPluginAvailable?.('RoutaExport')?root.Capacitor.Plugins.RoutaExport:null;
+  const nativePlatform=()=>!!root.Capacitor?.isNativePlatform?.();
   async function download(name,content,type) {
     try {
+      const exporter=nativeExport();
+      if(exporter){await exporter.save({name,data:content,mime:type.split(';')[0]});return;}
       const blob=new Blob([content],{type});
       if(typeof File!=='undefined'&&navigator.canShare&&navigator.share){ const f=new File([blob],name,{type}); if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'ROUTACK'});return;}catch(e){if(e&&e.name==='AbortError')return;}} }
       const P=root.Capacitor?.Plugins||{};
       if(P.Filesystem&&P.Share){try{const data=await new Promise((ok,bad)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=bad;r.readAsDataURL(blob);});const f=await P.Filesystem.writeFile({path:name,data,directory:'CACHE'});await P.Share.share({title:'ROUTACK',files:[f.uri]});return;}catch(e){if(e&&/cancel/i.test(e.message||''))return;}}
+      if(nativePlatform())throw Error('native export requires app update');
       const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u;a.download=name;a.rel='noopener';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
     } catch(e){toast(E('Export indisponible sur cet appareil.','Export unavailable on this device.'));}
   }
   function checkedSave(k,v) {store.set(k,v);return JSON.stringify(store.get(k,null))===JSON.stringify(v);}
-  function printMileage(list, labels, rate, source) {
+  async function printMileage(list, labels, rate, source) {
+    const exporter=nativeExport();
+    if(exporter){
+      try{
+        const t=totals(list,labels,rate);
+        const lines=[tr('Carnet kilométrique — ROUTACK','Mileage log — ROUTACK'),source,
+          val(t.pro,3)+' km '+tr('professionnels','business')+' · '+val(t.private,3)+' km '+tr('privés','personal')+' · '+val(t.none,3)+' km '+tr('à classer','unclassified')];
+        if(rate!==null)lines.push(tr('Montant indicatif','Indicative amount')+' : CHF '+val(t.reimbursement,2)+' ('+val(rate,3)+' CHF/km)');
+        lines.push(tr('Données locales déclaratives : distance GPS, non certifiée.','Local, self-reported GPS distance; not certified.'));
+        lines.push(...list.map(r=>[localDay(r.ts),r.name||tr('Trajet','Trip'),val(r.km,3)+' km',trCategory(tr,classification(labels,r.key))].join(' · ')));
+        await exporter.save({name:'ROUTACK-km-'+localDay(Date.now())+'.pdf',mime:'application/pdf',lines});
+      }catch(e){toast(E('Export indisponible sur cet appareil.','Export unavailable on this device.'));}
+      return;
+    }
+    if(nativePlatform()){toast(E('Impression indisponible. Exportez le CSV.','Printing unavailable. Export CSV instead.'));return;}
     const w=window.open('','_blank'); if(!w){toast(E('Fenêtre d’impression bloquée. Exportez le CSV.','Print window blocked. Export CSV instead.'));return;}
     try {
       w.opener=null;
